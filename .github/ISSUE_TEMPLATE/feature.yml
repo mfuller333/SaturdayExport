@@ -1,0 +1,14 @@
+name: Suggest an improvement
+description: Propose a feature or documentation update
+title: "[Idea] "
+body:
+  - type: textarea
+    attributes:
+      label: What would you like to investigate?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What should change, and how can we test it?
+    validations:
+      required: true

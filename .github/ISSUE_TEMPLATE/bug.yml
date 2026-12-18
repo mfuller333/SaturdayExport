@@ -1,0 +1,37 @@
+name: Report a problem
+description: Setup, incorrect retrieval, web, model, SQL or native behavior
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples only. Remove personal data, tokens and connection strings.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options:
+        - Browser demo
+        - Windows installation
+        - SQL database or DACPAC
+        - Embeddings and recall
+        - Agent answer
+        - C++ or CUDA
+        - Integration preview
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Release, OS and relevant versions
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Exact reproduction steps and selected run
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected and actual results
+      description: Include the redacted error, lesson revision and evidence keys when relevant.
+    validations:
+      required: true

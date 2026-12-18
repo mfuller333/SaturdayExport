@@ -1,0 +1,21 @@
+name: Check project
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build SaturdayExport.csproj -c Release
+      - run: dotnet build database/SaturdayExportLab.sqlproj -c Release
+      - run: node --check site.js
+      - run: node --check docs/site.js
+      - run: ./Publish.ps1
+      - run: ./Test-Release.ps1
+      - run: node Test-Replay.mjs

@@ -1,0 +1,23 @@
+name: Propose a lesson or correction
+description: Supply a reproducible synthetic case for review
+title: "[Lesson] "
+body:
+  - type: markdown
+    attributes:
+      value: Proposals stay unverified. Never submit private notes or operational identifiers.
+  - type: textarea
+    attributes:
+      label: Question and alternate wording
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Synthetic evidence, explanation and unknowns
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would disprove this explanation?
+      description: Include a counterexample, expected checks and any lesson that must be excluded.
+    validations:
+      required: true

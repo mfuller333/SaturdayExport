@@ -1,5 +1,8 @@
 # Saturday Export
 
+[Report a problem or propose a lesson](https://github.com/mfuller333/SaturdayExport/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
+
+
 [Play the interactive case](https://mfuller333.github.io/SaturdayExport/) · [Download for Windows x64](https://github.com/mfuller333/SaturdayExport/releases/latest/download/SaturdayExport-win-x64.zip) · [Releases and checksums](https://github.com/mfuller333/SaturdayExport/releases) · [Jira and PagerDuty](INTEGRATIONS.md)
 
 ![A morning desk with coffee and a laptop showing an export chart](morning.png)
@@ -180,3 +183,19 @@ Omit -Native without CUDA and -Generate without the chat model. The archive test
 * **Notifications** — [Jira and PagerDuty integration guide](INTEGRATIONS.md) walks through sample payloads, duplicate protection, ticket updates and recovery. There are no live sends.
 * **Cleanup** — Stop the site and remove the extracted folder. The database, installed software and model files persist independently. Review the lab contents before removing only SaturdayExportLab with your normal SQL administration tools.
 
+
+## SQL database project and DACPAC
+
+The [SQL project](database/SaturdayExportLab.sqlproj) builds a schema-only package for SQL Server 2025. The [table definition](database/Lesson.sql) contains the 1,024-dimensional embedding and review metadata. Use the release DACPAC as an alternative to creating the schema in the app. It contains no user data, SQL Agent jobs or model weights.
+
+Build it with the .NET SDK using the command below or get the file from [release assets](https://github.com/mfuller333/SaturdayExport/releases/latest).
+
+~~~powershell
+dotnet build database/SaturdayExportLab.sqlproj -c Release
+~~~
+
+In SQL Server Management Studio connect to a local development instance of SQL Server 2025. Under Databases, choose Deploy Data-tier Application and select SaturdayExportLab.dacpac. Use a new database named SaturdayExportLab. Review the deployment summary before accepting. Skip this step if you already initialized that database with the app. Then use Setup.cmd or the init and review commands to populate it.
+
+## Issue intake and agent review
+
+[Open an issue](https://github.com/mfuller333/SaturdayExport/issues/new/choose) for a bug, a proposed lesson or an enhancement. Follow [the contribution guide](CONTRIBUTING.md). Two read-only profiles cover [issue intake](.github/agents/issue-intake.agent.md) and [investigation review](.github/agents/investigation-reviewer.agent.md). They supply instructions for compatible tools. They do not automatically act on issues. Run node Test-Replay.mjs to exercise both recorded scenarios and all six answer choices.
