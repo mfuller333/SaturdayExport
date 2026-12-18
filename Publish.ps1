@@ -9,8 +9,11 @@ foreach($name in $files | Select-Object -Skip 1){Copy-Item -LiteralPath $name -D
 foreach($native in 'ExportCpu.dll','ExportGpu.dll'){
     if(Test-Path "bin/native/$native"){Copy-Item "bin/native/$native" $target -Force; $files+=$native}
 }
+New-Item -ItemType Directory -Path "$target/native","$target/examples" -Force | Out-Null
+Copy-Item native/cosine.cu,native/cosine.cpp,native/Build.cmd "$target/native" -Force
+Copy-Item NativeCompare.cs,MemoryStore.cs "$target/examples" -Force
+$files+='native','examples'
 $zip='bin/SaturdayExport-win-x64.zip'
 Compress-Archive -LiteralPath ($files | ForEach-Object {Join-Path $target $_}) -DestinationPath $zip -Force
 "$((Get-FileHash $zip).Hash)  SaturdayExport-win-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
 Get-Item $zip | Select-Object Name,Length
-

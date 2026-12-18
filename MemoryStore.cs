@@ -33,7 +33,26 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task<List<Hit>> Recall(string question, string queryKey)
+    // Read back the exact stored revision for the optional native comparison.
+    public async Task<float[]> ReadVector(Lesson lesson)
+    {
+        await using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            SELECT CAST(Embedding AS varchar(max)) FROM dbo.Lesson
+            WHERE Id=@id AND Revision=@rev AND Verified=1 AND Encoder=@encoder;
+            """;
+        cmd.Parameters.Add("@id", System.Data.SqlDbType.VarChar, 40).Value = lesson.Id;
+        cmd.Parameters.Add("@rev", System.Data.SqlDbType.Int).Value = lesson.Revision;
+        cmd.Parameters.Add("@encoder", System.Data.SqlDbType.VarChar, 100).Value = LocalModels.Encoder;
+        if (await cmd.ExecuteScalarAsync() is not string json)
+            throw new InvalidDataException("Verified vector unavailable.");
+        return JsonSerializer.Deserialize<float[]>(json) ?? throw new InvalidDataException("Missing vector.");
+    }
+
+    public async Task<List<Hit>> Recall(string question, string queryKey) =>
+        await RecallVector(await models.Embed(question), queryKey);
+
+    public async Task<List<Hit>> RecallVector(string questionVector, string queryKey)
     {
         await using var cmd = db.CreateCommand();
         cmd.CommandText = """
@@ -47,7 +66,7 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
             FROM approved WHERE rn=1 AND Encoder=@encoder
             ORDER BY Distance, Payload;
             """;
-        cmd.Parameters.AddWithValue("@query", await models.Embed(question));
+        cmd.Parameters.AddWithValue("@query", questionVector);
         cmd.Parameters.AddWithValue("@encoder", LocalModels.Encoder);
         await using var rows = await cmd.ExecuteReaderAsync();
         var hits = new List<Hit>();

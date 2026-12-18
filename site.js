@@ -174,6 +174,7 @@ function show(index,auto=false){
       card('Suggested checks',hit.Lesson.Checks.map(k=>names[k]||k).join(' · '));
       card('What would rule it out?','If the load finished before maintenance and the plan stayed the same, look for a different explanation.');
     }else card('Fallback','Run history and blocking checks are available even without a memory.');
+    if(hit)card('Learning without retraining', 'A DBA verified this lesson. SQL stored its revision and embedding. The agent uses the match to choose checks for this run. The language model’s weights stay unchanged.');
   }else if(step===2){
     heading('03 / Simulated tools','What did each check find?','Run history and blocking are always checked. Additional checks come from the lesson and are limited to this run.');
     for(const [key,value] of Object.entries(evidence))card(names[key]+' ['+key+']',value);

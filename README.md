@@ -163,6 +163,10 @@ try {
 
 The CLI shows the destination, instructions and exact packet. Only typing SEND transmits it. The key is passed in the authorization header. The endpoint must use HTTPS without redirects, URL credentials, query parameters or fragments. Use only a trusted computer. Environment variables are accessible to processes running under your account. No external key is needed by the website. [ExternalAnswer.cs](ExternalAnswer.cs) includes a simulated transport test.
 
+## Learning without retraining the language model
+
+The lab learns by updating its case history. When a DBA verifies a finding, the lab saves the note, its revision and an embedding in SQL Server. A new question gets its own embedding. SQL compares it with stored vectors and returns a relevant lesson. The agent uses that lesson to choose checks, then tests it against the current run. Saturday’s stale statistics and today’s blocker show why the same memory can lead to different answers. The language model’s weights stay unchanged.
+
 ## C++ and CUDA
 
 [Download the CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) · [CUDA programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/) · [C++ example](native/cosine.cpp) · [CUDA example](native/cosine.cu)
@@ -174,7 +178,9 @@ Run these after setting up live retrieval. The main example works without a GPU.
 .\SaturdayExport.exe gpu
 ```
 
-[NativeCompare.cs](NativeCompare.cs) uses P/Invoke to pass two local embeddings to [C++](native/cosine.cpp) and [CUDA](native/cosine.cu). Both compute 1 − dot(x,y) / (‖x‖ × ‖y‖). The GPU uses one 256-thread block with a shared-memory reduction. The check fails if absolute error against SQL exceeds 0.00001. This compares a single score for correctness. It does not accelerate SQL or control how Ollama runs inference.
+[NativeCompare.cs](NativeCompare.cs) reads the matched verified vector from SQL Server and uses P/Invoke to pass it and the same question vector SQL scored to [C++](native/cosine.cpp) and [CUDA](native/cosine.cu). Both compute 1 − dot(x,y) / (‖x‖ × ‖y‖). The GPU uses one 256-thread block with a shared-memory reduction. The check fails if absolute error against SQL exceeds 0.00001. This compares a single score for correctness. It does not accelerate SQL or control how Ollama runs inference.
+
+The Windows ZIP includes the native sources and build script in native, plus the C# comparison and store code in examples. Run the gpu command after Setup.cmd to print the stored revision and compare the scores. CUDA computes cosine distance without changing any model weights.
 
 The optional GPU binary targets the build machine's compute capability 8.9. For a different GPU, use the source, Visual Studio 2022 x64 C++ tools and a compatible CUDA Toolkit. Run `native\Build.cmd` on your machine to compile for its GPU or `native\Build.cmd cpu` for C++ alone. Copy the DLLs from bin/native beside the executable. The model server handles its own GPU selection.
 

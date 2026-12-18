@@ -10,9 +10,14 @@ static class NativeCompare
 
     public static async Task Run(LocalModels models, MemoryStore memory, bool gpu)
     {
-        var match=(await memory.Recall(Investigation.Question,Investigation.Key)).First();
-        var x=JsonSerializer.Deserialize<float[]>(await models.Embed(Investigation.Question))!;
-        var y=JsonSerializer.Deserialize<float[]>(await models.Embed(match.Lesson.Finding))!;
+        var query=await models.Embed(Investigation.Question);
+        var match=(await memory.RecallVector(query,Investigation.Key)).FirstOrDefault()
+            ?? throw new InvalidDataException("No matching verified memory. Run review first.");
+        var x=JsonSerializer.Deserialize<float[]>(query);
+        var y=await memory.ReadVector(match.Lesson);
+        if (x is not { Length: 1024 } || y.Length!=x.Length)
+            throw new InvalidDataException("Expected two 1,024-element vectors.");
+        Console.WriteLine($"Stored lesson {match.Lesson.Id} v{match.Lesson.Revision} | {y.Length} dimensions");
         void Compare(string engine,double value)
         {
             var delta=Math.Abs(value-match.Distance);
