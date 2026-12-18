@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.log
+.env
+*.local.json
+*.packet.json
+instance.txt
