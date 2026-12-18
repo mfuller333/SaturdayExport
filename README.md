@@ -14,7 +14,7 @@ This C# lab turns reviewed troubleshooting notes into local embeddings, stores t
 ## Try it over coffee
 
 1. [Open the demo](https://mfuller333.github.io/SaturdayExport/). Choose Saturday and pick a suspected cause.
-2. Compare the filter step with earlier runs. Select **Investigate**. Follow vector search, verified memory, simulated tools, reasoning and the final answer. Expand the code at each step. At the end, open **Inspect agent JSON** to see the exact question, memory, revision, evidence and uncertainty.
+2. Select **Investigate**. The browser plays through the case in 48 seconds and stops at the answer. Pause, resume, replay or skip to the answer anytime. Opening code or switching tabs pauses playback. Follow vector search, verified memory, simulated tools, reasoning and the final answer. Expand the code at each step. At the end, open **Inspect agent JSON** to see the exact question, memory, revision, evidence and uncertainty.
 3. Select **Today**. Look at who is waiting on whom. Would you still update statistics?
 
 | What changed | Saturday | Today |

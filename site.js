@@ -7,6 +7,7 @@ let current='saturday', sequence=0, packet, step=0, guess='';
 const liveMode=()=>el('source').value==='live';
 
 function reset(run,clearGuess=true){
+  pause();
   current=run;
   ++sequence;
   packet=null;
@@ -23,8 +24,8 @@ function mode(){
   el('toggle').hidden=el('quiz').hidden=live;
   el('question').readOnly=!live;
   if(!live)el('question').value=promptText;
-  el('mode').textContent=live?'Search your local SQL vectors, then walk through simulated evidence.':
-    'Choose a run, make a prediction and click Investigate. Explore a recorded SQL search and simulated checks in five steps.';
+  el('mode').textContent=live?'Click Investigate to search local vectors and automatically walk through simulated evidence.':
+    'Choose a run and click Investigate. Watch five steps play automatically, from recorded vector search to simulated checks and the answer. Pause anytime.';
   reset(current);
 }
 async function investigate(run){
@@ -61,7 +62,8 @@ async function investigate(run){
     packet=p;
     el('start').disabled=false;
     el('start').textContent='Restart ↻';
-    show(0);
+    show(0,true);
+    el('walk').scrollIntoView({block:'start'});
   }catch(e){
     if(seq===sequence){el('status').textContent=e.message;el('start').disabled=false;}
   }
@@ -91,7 +93,40 @@ function card(name,body){
   const box=document.createElement('div'),title=document.createElement('strong'),text=document.createElement('p');
   title.textContent=name;text.textContent=body;box.append(title,text);el('cards').append(box);
 }
-function show(index){
+const seconds=[9,9,18,12,0];
+const coming=['Memory','Tools','Reasoning','Answer'];
+let timer=null, remaining=0;
+function renderClock(){
+  const done=step===4;
+  el('playback').textContent=done?'Replay ↻':timer===null?'Resume':'Pause';
+  el('finish').hidden=done;
+  el('cue').textContent=done?'Investigation complete':timer===null?'Paused · '+coming[step]+' next':'Next · '+coming[step]+' in '+remaining+'s';
+  el('elapsed').style.width=(done?100:100*(1-remaining/seconds[step]))+'%';
+}
+function pause(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;
+  renderClock();
+}
+function play(){
+  if(timer!==null || !packet || step===4 || document.hidden)return;
+  timer=setInterval(()=>{
+    if(--remaining===0)show(step+1,true);
+    else renderClock();
+  },1000);
+  renderClock();
+}
+el('playback').onclick=()=>{
+  if(step===4)show(0,true);
+  else if(timer===null)play();
+  else pause();
+};
+el('finish').onclick=()=>show(4);
+for(const id of ['code','gpu'])el(id).ontoggle=()=>{if(el(id).open)pause();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+function show(index,auto=false){
+  pause();
+  remaining=seconds[index];
   step=index;
   const p=packet, hit=p.Memories[0], evidence=p.Evidence, old=current==='saturday';
   const full=!!(evidence.plan && evidence.schedule && (!old || evidence.replay));
@@ -162,6 +197,8 @@ function show(index){
     card('Next question',p.Unknown);
     card('Evidence packet','Below, inspect the full JSON supplied to the optional agent, including the lesson revision and the checks for this run.');
   }
+  renderClock();
+  if(auto){play();return;}
   el('headline').focus({preventScroll:true});
   el('walk').scrollIntoView({block:'start'});
 }

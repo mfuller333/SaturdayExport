@@ -62,6 +62,13 @@ a{color:#126759;text-underline-offset:3px}
 .flow div.hot{background:#fff1dc;border-color:#e1aa62;color:#763700}.flow i{font:24px system-ui}
 .trace p{line-height:1.55;margin:10px 0}.trace small{letter-spacing:.06em}
 @media(max-width:640px){.flow{flex-direction:column;gap:4px}.flow div{width:100%}.flow i{transform:rotate(90deg)}}
+.playbar{display:flex;gap:16px;align-items:center;background:#e7f2eb;padding:12px 24px}
+.playbar button{padding:8px 12px;color:#103834;background:white;border:1px solid #b8d1c6}
+#playback{background:#126759;color:white;min-width:90px}
+.cue{flex:1;color:#20594d;font:600 13px/1.4 system-ui}
+.clock{background:#c3dbd0;height:4px;margin-top:6px;border-radius:3px;overflow:hidden}
+#elapsed{background:#168768;height:100%}
+@media(max-width:560px){.playbar{flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 16px}.cue{order:3;flex-basis:100%}}
 </style>
 <header><nav><b><svg viewBox="0 0 72 62" width="56" height="52" role="img" aria-label="Ginger cat wearing sunglasses">
 <path fill="#eda95a" stroke="#ffda94" stroke-width="2" d="M9 30 10 4 27 15 Q36 12 45 15 L62 4 63 30 C71 64 1 64 9 30Z"/>
@@ -79,8 +86,13 @@ a{color:#126759;text-underline-offset:3px}
 <form class="row" style="margin-top:14px"><input type="text" maxlength="400" id="question" aria-label="Question" required value="Why is the morning file taking so long?"><label hidden id="toggle"><input type="checkbox" id="generate"> Local model answer</label><button class="primary" id="start">Investigate →</button></form>
 <div id="quiz" class="row" style="margin:18px 0"><b>What would you suspect?</b><button data-pick="saturday">Stale statistics</button><button data-pick="today">Blocking</button><button data-pick="other">More output rows</button></div><div id="feedback" aria-live="polite"></div><p role="status" id="status"></p>
 <section id="walk" hidden aria-label="Investigation walkthrough">
-  <div class="rail"><div class="split"><span id="caseName"></span><span id="count"></span></div>
+  <div class="rail"><div class="split"><span id="caseName"></span><span id="count" aria-live="polite"></span></div>
   <ol id="trail" aria-label="Progress"><li>Vector search</li><li>Memory</li><li>Tools</li><li>Reasoning</li><li>Answer</li></ol></div>
+  <div class="playbar">
+    <button id="playback" type="button">Pause</button>
+    <div class="cue"><span id="cue"></span><div class="clock"><div id="elapsed"></div></div></div>
+    <button id="finish" type="button">Skip to answer</button>
+  </div>
   <div class="work">
     <small id="kind"></small><h2 id="headline" tabindex="-1"></h2>
     <p id="intro"></p>

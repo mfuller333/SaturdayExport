@@ -16,7 +16,12 @@ const trail=Array.from({length:5},createElement);
 const el=id=>nodes.get(id);
 const form={};
 const document={getElementById:el,createElement,querySelectorAll:q=>q==='#trail li'?trail:picks,querySelector:()=>form};
-runInNewContext(js,{document});
+let tick=null;
+const listeners={};
+document.addEventListener=(name,handler)=>listeners[name]=handler;
+runInNewContext(js,{document,setInterval(fn,ms){
+  assert.equal(ms,1000);assert.equal(tick,null);tick=fn;return fn;
+},clearInterval(fn){assert.equal(fn,tick);tick=null;}});
 const start=()=>form.onsubmit({preventDefault(){}});
 const next=()=>el('next').onclick();
 assert.equal(picks.length,3);
@@ -61,4 +66,33 @@ for(const run of ['saturday','today']){
     assert.equal(el('results').hidden,true);
   }
   console.log('PASS',run,'all 3 predictions, 5 steps, code, back, comparison and reset');
+}
+for(const run of ['saturday','today']){
+  el(run).onclick();
+  await start();
+  tick();
+  el('playback').onclick();
+  assert.equal(tick,null);
+  el('playback').onclick();
+  for(let i=0;i<8;i++)tick();
+  assert.equal(trail[1].className,'here');
+  el('code').open=true;el('code').ontoggle();
+  assert.equal(tick,null);
+  el('playback').onclick();
+  document.hidden=true;listeners.visibilitychange();assert.equal(tick,null);
+  document.hidden=false;
+  el('playback').onclick();
+  for(let i=0;i<39;i++)tick();
+  assert.equal(tick,null);
+  assert.equal(el('results').hidden,false);
+  assert.equal(el('playback').textContent,'Replay ↻');
+  el('playback').onclick();
+  assert.equal(trail[0].className,'here');
+  el('finish').onclick();
+  assert.equal(tick,null);
+  assert.equal(trail[4].className,'here');
+  el('playback').onclick();
+  el(run).onclick();
+  assert.equal(tick,null);
+  console.log('PASS',run,'autoplay, pause, resume, inspection, hidden tab, replay, skip and reset');
 }
