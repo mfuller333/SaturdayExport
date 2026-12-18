@@ -1,0 +1,16 @@
+# Run with PowerShell 7 from a clean checkout after init and review.
+$ErrorActionPreference='Stop'
+Set-Location $PSScriptRoot
+$target='bin/release-kit'
+dotnet publish SaturdayExport.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $target
+if ($LASTEXITCODE) {throw 'Publish failed'}
+$files='SaturdayExport.exe','Start.cmd','Setup.cmd','README.md','INTEGRATIONS.md','morning.png','index.html','site.js','example.json'
+foreach($name in $files | Select-Object -Skip 1){Copy-Item -LiteralPath $name -Destination $target -Force}
+foreach($native in 'ExportCpu.dll','ExportGpu.dll'){
+    if(Test-Path "bin/native/$native"){Copy-Item "bin/native/$native" $target -Force; $files+=$native}
+}
+$zip='bin/SaturdayExport-win-x64.zip'
+Compress-Archive -LiteralPath ($files | ForEach-Object {Join-Path $target $_}) -DestinationPath $zip -Force
+"$((Get-FileHash $zip).Hash)  SaturdayExport-win-x64.zip" | Set-Content "$zip.sha256" -Encoding ascii
+Get-Item $zip | Select-Object Name,Length
+

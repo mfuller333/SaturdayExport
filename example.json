@@ -1,0 +1,20 @@
+[
+  {
+    "Lesson": {
+      "Id": "export",
+      "Revision": 2,
+      "QueryKey": "daily-export",
+      "Finding": "Delayed morning export file after the weekend load finished late. The latest business date was missing from the statistics histogram. Compare the plan and rule out unrelated blocking.",
+      "Source": "Training case A, reviewed replay",
+      "Checks": [
+        "timings",
+        "blocking",
+        "plan",
+        "schedule",
+        "replay"
+      ]
+    },
+    "Distance": 0.2755158543586731,
+    "Score": 0.7244841456413269
+  }
+]
