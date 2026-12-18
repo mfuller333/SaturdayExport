@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Michael Fuller | Saturday Export | Interactive investigation lab -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Saturday Export · Investigation lab</title>
 <style>
@@ -21,6 +22,46 @@ article,details{background:white;border:1px solid #dce3db;border-radius:14px;pad
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#status{color:#9c401f;font-weight:600}.row{gap:9px}
 #answer{white-space:pre-line}.pill{color:#704215;background:#fae6c9;padding:4px 9px;border-radius:6px;font-size:13px}
 [hidden]{display:none!important}@media(max-width:790px){.grid{grid-template-columns:1fr;gap:0}main,nav{padding:0 16px}nav{height:auto;padding-block:16px}article,details{padding:18px}.hero{margin-top:24px}}
+#walk{background:white;border-radius:16px;overflow:hidden;border:1px solid #ccdcd5;scroll-margin:16px;margin-bottom:20px}
+.rail{background:#103834;color:#b9e5d4;padding:18px 26px}
+.rail .split{font:600 12px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+#trail{display:flex;list-style:none;counter-reset:stage;margin:16px 0 0;padding:0;gap:6px}
+#trail li{flex:1;border-top:3px solid #41615d;padding-top:9px;color:#bbccc9;font-size:14px;font-weight:600}
+#trail li:before{counter-increment:stage;content:counter(stage) "  ";font-family:Consolas,monospace;white-space:pre}
+#trail .done{border-color:#8bd7b6;color:#8bd7b6}#trail .done:before{content:"✓  "}
+#trail .here{color:#ffd697;border-color:#f4b967}
+.work{padding:24px 28px}.work h2{font:normal clamp(26px,3vw,36px)/1.15 Georgia;margin:7px 0 10px;outline-offset:4px}
+.work h2:focus:not(:focus-visible){outline:none}
+#intro{max-width:80ch;color:#415e58;overflow-wrap:anywhere}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin:18px 0}
+#cards div{padding:16px;background:#f0f6f2;border-radius:10px;border-top:3px solid #8ac6ad;overflow-wrap:anywhere}
+#cards div:last-child{background:#fff6e8;border-color:#e6a75b}
+#cards strong{display:block;font-size:17px;margin-bottom:6px}
+#cards p{font-size:15px;margin:0}
+#distance{padding:18px 0 0}.scale{background:linear-gradient(90deg,#35876d 32.5%,#dde7e1 32.5%);height:11px;margin:18px 0 6px;position:relative;border-radius:10px}
+#marker{position:absolute;top:-5px;border:3px solid white;box-shadow:0 0 0 2px #153531;background:#f7ba65;width:20px;height:20px;border-radius:50%;transform:translateX(-50%)}
+.ticks{display:grid;grid-template-columns:32.5% 1fr auto;font:14px Consolas,monospace}
+.ticks span:nth-child(2){transform:translateX(-3em)}
+#code{padding:13px 16px;background:#103834;color:white;border:0}
+#code summary,#code a{color:#ade7d2}#snippet{font:14px/1.65 Consolas,monospace}
+.controls{padding-top:4px}button:disabled{opacity:.52;cursor:default}
+#feedback:not(:empty){padding:12px;background:#e0eee7;margin:8px 0;border-radius:8px}
+footer{margin:30px auto;padding-top:14px;border-top:1px solid #ccdcd5;color:#526962;font-size:14px}
+@media(max-width:600px){.rail,.work{padding:16px}#trail li{font-size:11px;overflow-wrap:anywhere}#trail li:before{display:block}#trail{gap:4px}.controls{gap:6px}.controls button{padding:10px}#question{min-width:0;width:100%;flex-basis:100%;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){#cards div{animation:appear .25s ease-out}@keyframes appear{from{opacity:0;transform:translateY(5px)}}}
+#lab{margin-top:36px;padding-top:22px;border-top:1px solid #cddbd3}
+#lab h2{font:normal 32px Georgia;margin-top:8px}
+.kits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin:18px 0}
+.kits div{display:flex;flex-wrap:wrap;gap:6px 9px;align-content:start;padding:18px;border:1px solid #dce3db;border-radius:12px;background:white}
+.kits b,.kits span{width:100%}.kits span{font-size:14px;color:#536a65}.kits b{margin-bottom:6px}
+a{color:#126759;text-underline-offset:3px}
+.trace{border:1px solid #b6cec8;border-radius:18px;background:#f3faf7;padding:20px;margin:15px 0;color:#123a37}
+.trace h3{margin:8px 0;font-size:1.3rem}.flow{display:flex;align-items:center;gap:14px;margin:16px 0}
+.flow div{background:white;border:1px solid #b9d3cb;flex:1;padding:15px;border-radius:12px;min-width:0}
+.flow small,.flow strong,.flow span{display:block}.flow strong{font-size:1.25rem;margin:4px 0}
+.flow div.hot{background:#fff1dc;border-color:#e1aa62;color:#763700}.flow i{font:24px system-ui}
+.trace p{line-height:1.55;margin:10px 0}.trace small{letter-spacing:.06em}
+@media(max-width:640px){.flow{flex-direction:column;gap:4px}.flow div{width:100%}.flow i{transform:rotate(90deg)}}
 </style>
 <header><nav><b><svg viewBox="0 0 72 62" width="56" height="52" role="img" aria-label="Ginger cat wearing sunglasses">
 <path fill="#eda95a" stroke="#ffda94" stroke-width="2" d="M9 30 10 4 27 15 Q36 12 45 15 L62 4 63 30 C71 64 1 64 9 30Z"/>
@@ -33,10 +74,47 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#status{color:#9c
 <select disabled id="source" aria-label="Data source"><option value="demo">Recorded vector demo</option></select></nav></header>
 <main><div class="hero"><img alt="Morning coffee beside a laptop showing the export timeline" src="morning.png" style="width:100%;max-height:285px;object-fit:cover;border-radius:14px;display:block;margin-bottom:20px"><small>Investigation lab &nbsp; / &nbsp; Synthetic telemetry</small>
 <h1>Where did the half hour go?</h1>
-<p id="mode"></p></div>
+<p id="mode"></p><a href="#lab">Build your own lab ↓</a></div>
 <div class="split"><div class="row"><button id="saturday">Saturday · 06:24</button><button id="today">Today · In progress</button></div><span class="muted">Times in Central</span></div>
-<form class="row" style="margin-top:14px"><input type="text" maxlength="400" id="question" aria-label="Question" required value="Why is the morning file taking so long?"><label hidden id="toggle"><input type="checkbox" id="generate"> Local model answer</label><button class="primary">Investigate →</button></form>
+<form class="row" style="margin-top:14px"><input type="text" maxlength="400" id="question" aria-label="Question" required value="Why is the morning file taking so long?"><label hidden id="toggle"><input type="checkbox" id="generate"> Local model answer</label><button class="primary" id="start">Investigate →</button></form>
 <div id="quiz" class="row" style="margin:18px 0"><b>What would you suspect?</b><button data-pick="saturday">Stale statistics</button><button data-pick="today">Blocking</button><button data-pick="other">More output rows</button></div><div id="feedback" aria-live="polite"></div><p role="status" id="status"></p>
+<section id="walk" hidden aria-label="Investigation walkthrough">
+  <div class="rail"><div class="split"><span id="caseName"></span><span id="count"></span></div>
+  <ol id="trail" aria-label="Progress"><li>Vector search</li><li>Memory</li><li>Tools</li><li>Reasoning</li><li>Answer</li></ol></div>
+  <div class="work">
+    <small id="kind"></small><h2 id="headline" tabindex="-1"></h2>
+    <p id="intro"></p>
+    <div id="distance" hidden>
+      <div class="split"><b id="score"></b><span class="muted">Lower distance means a closer match</span></div>
+      <div class="scale"><i id="marker"></i></div>
+      <div class="ticks"><span>0</span><span>0.65 cutoff</span><span>2</span></div>
+    </div>
+    <section id="planTrace" class="trace" hidden>
+      <small>SATURDAY · SIMPLIFIED PLAN · SYNTHETIC ROW COUNTS</small>
+      <h3>SQL expected 800 rows. It got 1,800,000.</h3>
+      <div class="flow"><div><small>01 · FILTER</small><strong>800 estimated</strong>Business date</div><i>→</i><div class="hot"><small>02 · NESTED LOOPS</small><strong>2,250× more rows</strong>1,800,000 actual</div><i>→</i><div><small>03 · KEY LOOKUPS</small><strong>15× reads</strong>Across the filter step</div></div>
+      <p><b>Cardinality</b> means how many rows SQL expects or observes at a step. The histogram ended on Friday. Statistics finished at 4:30 AM Central, 22 minutes before Saturday’s load completed.</p>
+      <p>The usual hash join gave way to nested loops. Repeated key lookups can be cheap for 800 rows and expensive for 1.8 million. The filter took 42 minutes instead of 12. Refreshing statistics and recompiling together brought the replay back to 12 minutes.</p>
+    </section>
+    <section id="blockTrace" class="trace" hidden>
+      <small>TODAY · LIVE SCENARIO · SIMULATED LOCK CHAIN</small>
+      <h3>SPID 142 is blocking the export</h3>
+      <div class="flow"><div class="hot"><small>DIRECT BLOCKER</small><strong>SPID 142</strong>Inspect its transaction</div><i>→</i><div><small>LOCK WAIT</small><strong>18 minutes</strong>Observed so far</div><i>→</i><div><small>BLOCKED EXPORT</small><strong>SPID 88</strong>Still running</div></div>
+      <p id="baseline">The hash join matches the usual plan. Today’s statistics include the load. The wait belongs to this export.</p>
+      <p>Look for session_id 88 and blocking_session_id 142 in the same snapshot. Check 142 for an upstream blocker and open transactions before drawing conclusions. The sample does not identify the locked key.</p>
+    </section>
+    <details id="privacy" hidden><summary>What leaves the lab? Inspect the data cleanser</summary>
+    <p>Example input for the external command</p><pre>Question: Why is the morning file late? Contact user@example.invalid
+Host: lab-node · Login: demo-user · SQL: SELECT …</pre>
+    <p>After filtering, the question becomes <b>Why is the morning file taking so long?</b> The command rebuilds the known training case with the reviewed lesson revision and score. It drops the original wording, raw SQL, host, login and arbitrary note text. Unexpected check names stop the request.</p>
+    <p>The local packet below is for inspection. Only the external CLI sends a cleaned packet after you type SEND. Public replay stays in the browser.</p>
+    <a href="https://github.com/mfuller333/SaturdayExport/blob/main/Disclosure.cs">Inspect the C# filter ↗</a></details>
+    <div id="cards"></div>
+    <details id="gpu"><summary>Compare SQL, C++ and CUDA</summary><p>The optional local check computes cosine distance for the same two embeddings on the CPU and GPU. It compares both scores with SQL Server. This replay uses the recorded SQL score.</p><pre>./SaturdayExport.exe gpu</pre><a href="https://developer.nvidia.com/cuda-downloads">CUDA Toolkit</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">Programming guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cpp">C++ source</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cu">CUDA source</a></details>
+    <details id="code"><summary id="codeLabel">See the code</summary><pre id="snippet"></pre><a id="file" target="_blank" rel="noopener"></a></details>
+    <div class="split controls"><button id="prev">← Back</button><button id="next" class="primary"></button></div>
+  </div>
+</section>
 <div class="grid" id="results" hidden><div>
 <article><div class="split"><small>Current evidence</small><span class="pill" id="badge"></span></div><p id="summary"></p>
 <div id="bars"><div class="split">Typical Saturday <b>54 min</b></div><div class="bar"><b style="width:50%">Other · 42</b><i style="width:14.286%">12</i></div>
@@ -50,7 +128,51 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#status{color:#9c
 <details><summary>How the agent gets context</summary><p>1. Embed the question locally.</p><p>2. Search approved revisions using SQL cosine distance and filter by query.</p><p>3. Run permitted checks against the selected sample.</p><p>4. Send the question, sources and evidence to the agent. Compare the two runs.</p></details>
 <details><summary>Inspect agent JSON</summary><pre id="packet"></pre></details>
 <details id="setup"><summary>Set up live retrieval</summary><p>Open the Windows download folder and run Setup.cmd. Start the site again with Start.cmd and choose Local SQL + embeddings. The optional answer needs qwen3:8b.</p></details>
-<a href="https://github.com/mfuller333/SaturdayExport#readme">Source and full guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/releases/latest">Windows download</a></aside></div></main><script src="site.js"></script></html>
+<a href="https://github.com/mfuller333/SaturdayExport#readme">Source and full guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/releases/latest">Windows download</a></aside></div><section id="lab"><small>Tools &amp; downloads</small><h2>Build your own lab</h2>
+<p>The browser walkthrough needs no installation. Choose the tools you need to go further.</p>
+<div class="kits">
+<div><b>01 · Build the app</b><a href="https://visualstudio.microsoft.com/vs/community/">Visual Studio Community ↗</a><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0">.NET 10 SDK ↗</a><span>Free for individual developers. Check Community licensing for team use.</span></div>
+<div><b>02 · Store vectors</b><a href="https://www.microsoft.com/en-us/sql-server/sql-server-downloads">SQL Server 2025 Developer ↗</a><a href="https://aka.ms/ssms">SQL Server Management Studio ↗</a><span>Choose a free Developer edition for local development and testing.</span></div>
+<div><b>03 · Watch live queries</b><a href="https://github.com/amachanic/sp_whoisactive">sp_WhoIsActive ↗</a><a href="https://whoisactive.com/docs/">Documentation ↗</a><span>Inspect running statements, waits and blocking sessions on your own lab instance.</span></div>
+<div><b>04 · Run a local model</b><a href="https://ollama.com/download/windows">Download Ollama</a> · <a href="https://ollama.com/library/qwen3-embedding:0.6b">Embedding model</a> · <a href="https://ollama.com/library/qwen3:8b">Chat model</a></div>
+<div><b>05 · Compare CPU and GPU</b><a href="https://developer.nvidia.com/cuda-downloads">CUDA Toolkit</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">Programming guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cpp">C++ source</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cu">CUDA source</a></div>
+<div><b>06 · Get the example</b><a href="https://github.com/mfuller333/SaturdayExport">C# source and README ↗</a><a href="https://github.com/mfuller333/SaturdayExport/releases/latest">Windows ZIP and DACPAC ↗</a><a href="https://github.com/mfuller333/SaturdayExport/issues/new/choose">Report an issue ↗</a></div>
+</div>
+<details><summary>Try sp_WhoIsActive in two SQL windows</summary><p>Install the procedure from its official repository in your disposable lab database first. Adjust the database name below if you installed it elsewhere. Start the first query, then run the second while it waits.</p>
+<pre>-- Window 1 in SaturdayExportLab
+SELECT @@SPID AS DemoSession;
+WAITFOR DELAY '00:00:30';
 
-
+-- Window 2
+EXEC SaturdayExportLab.dbo.sp_WhoIsActive
+    @get_full_inner_text = 1,
+    @get_plans = 1,
+    @find_block_leaders = 1;</pre>
+<p>Match DemoSession to session_id and inspect sql_text and wait_info. Open query_plan if present. A delay may have no plan. To see actual row counts, enable Include Actual Execution Plan in SSMS and execute a SELECT in the lab. The delay is intentional and holds no transaction open. A live snapshot cannot recover Saturday’s history. The walkthrough uses simulated evidence and never connects to your server.</p></details>
+</section><section id="models" class="trace">
+<small>LOCAL LAB · OPTIONAL CONNECTIONS</small><h3>Connect your own tools</h3>
+<p>Use the current source for these examples. The public walkthrough uses recorded vectors and simulated diagnostics.</p>
+<details><summary>Copilot and a local MCP server</summary>
+<p>Build the project, prepare SaturdayExportLab and open the folder in VS Code. Put this in <code>.vscode/mcp.json</code> and review the server before starting it.</p>
+<pre>{
+  "servers": {
+    "export-lab": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["${workspaceFolder}/bin/Release/net10.0/SaturdayExport.dll", "mcp"],
+      "env": {"EXPORT_INSTANCE": "SQL2025"}
+    }
+  }
+}</pre>
+<p>Try asking “Find the verified weekend export lesson. Check current requests, sample blocking and compare Query Store runtimes. Separate live findings from the example.”</p>
+<p>Tools return selected metrics and synthetic memory results. Your client may share tool output with its model. Use an isolated development instance and review each call.</p>
+<a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#local-diagnostics">MCP setup and permissions ↗</a> · <a href="https://code.visualstudio.com/docs/copilot/customization/mcp-servers">Client setup ↗</a></details>
+<details><summary>Configure an external answer model</summary>
+<p>Embeddings and SQL stay local. Use a compatible HTTPS chat endpoint and PowerShell 7 in the project folder. Keep credentials out of this page and source control.</p>
+<pre>$env:EXPORT_CHAT_URL = 'https://your-approved-host.example/v1/chat/completions'
+$env:EXPORT_CHAT_MODEL = 'your-model-id'
+$env:EXPORT_CHAT_KEY = Read-Host 'Temporary API key' -MaskInput
+try { dotnet bin/Release/net10.0/SaturdayExport.dll external today }
+finally { Remove-Item Env:EXPORT_CHAT_KEY }</pre>
+<p>Review the cleaned preview before typing SEND. Any other response cancels. The Copilot setup above uses tools and needs no chat endpoint here.</p></details></section><footer class="split"><b>Saturday Export · Michael Fuller</b><a href="#start">Back to the investigation ↑</a></footer></main><script src="site.js"></script></html>
 

@@ -14,7 +14,7 @@ This C# lab turns reviewed troubleshooting notes into local embeddings, stores t
 ## Try it over coffee
 
 1. [Open the demo](https://mfuller333.github.io/SaturdayExport/). Choose Saturday and pick a suspected cause.
-2. Compare the filter step with earlier runs. Expand **Inspect agent JSON** to see the exact question, memory, revision, evidence and uncertainty.
+2. Compare the filter step with earlier runs. Select **Investigate**. Follow vector search, verified memory, simulated tools, reasoning and the final answer. Expand the code at each step. At the end, open **Inspect agent JSON** to see the exact question, memory, revision, evidence and uncertainty.
 3. Select **Today**. Look at who is waiting on whom. Would you still update statistics?
 
 | What changed | Saturday | Today |
@@ -41,6 +41,29 @@ The replay is synthetic, including the test-copy result. The numerical distance 
 
 All modes use simulated run data. Live means live retrieval against the training database. This is a focused teaching example. Free-text questions describe the selected export, and the same fixed evidence checks run for that scenario.
 
+## Build your own lab
+
+* [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) for C#. Community is free for individual developers. Review its terms for organizational use.
+* [SQL Server 2025 Developer](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) for a free local development and test instance. Choose the Developer download and name the local instance SQL2025 to use the sample defaults.
+* [SQL Server Management Studio](https://aka.ms/ssms) and [Adam Machanic’s sp_WhoIsActive](https://github.com/amachanic/sp_whoisactive) for live queries. See the [procedure documentation](https://whoisactive.com/docs/).
+
+### Watch a query while it runs
+
+Install the official procedure in your disposable lab first. The sample does not install third-party procedures. In one SSMS window connected to SaturdayExportLab run the first batch. While the delay is active, run the second in another window on the same instance. Adjust the procedure database if needed.
+
+~~~sql
+-- Window 1
+SELECT @@SPID AS DemoSession;
+WAITFOR DELAY '00:00:30';
+
+-- Window 2
+EXEC SaturdayExportLab.dbo.sp_WhoIsActive
+    @get_full_inner_text = 1,
+    @find_block_leaders = 1;
+~~~
+
+Find DemoSession in session_id. Inspect sql_text, wait_info and blocking_session_id. A delay by itself does not imply lock contention. Visibility depends on your permissions. A live snapshot cannot reconstruct an earlier execution unless you saved evidence then. Do not paste real query text or session details into a public issue.
+
 ## Download and run
 
 1. Download the **SaturdayExport-win-x64.zip** release asset, separate from the GitHub source archive. Download its SHA-256 file too. Verify it in PowerShell before extracting.
@@ -56,6 +79,8 @@ Expand-Archive $zip -DestinationPath .\SaturdayExport
 ```
 
 ### Install the optional local SQL backend
+
+[Download Ollama](https://ollama.com/download/windows) · [Embedding model](https://ollama.com/library/qwen3-embedding:0.6b) · [Optional chat model](https://ollama.com/library/qwen3:8b)
 
 Use an isolated Windows development machine. You need permission to create a database and tables. Use Windows authentication. The lab uses a local instance and optional transport encryption. Keep this configuration local. Reserve the name **SaturdayExportLab** for this sample. If another database already has that name, stop and use a separate instance.
 
@@ -140,6 +165,8 @@ The CLI shows the destination, instructions and exact packet. Only typing SEND t
 
 ## C++ and CUDA
 
+[Download the CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) · [CUDA programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/) · [C++ example](native/cosine.cpp) · [CUDA example](native/cosine.cu)
+
 Run these after setting up live retrieval. The main example works without a GPU.
 
 ```powershell
@@ -199,3 +226,49 @@ In SQL Server Management Studio connect to a local development instance of SQL S
 ## Issue intake and agent review
 
 [Open an issue](https://github.com/mfuller333/SaturdayExport/issues/new/choose) for a bug, a proposed lesson or an enhancement. Follow [the contribution guide](CONTRIBUTING.md). Two read-only profiles cover [issue intake](.github/agents/issue-intake.agent.md) and [investigation review](.github/agents/investigation-reviewer.agent.md). They supply instructions for compatible tools. They do not automatically act on issues. Run node Test-Replay.mjs to exercise both recorded scenarios and all six answer choices.
+
+## Local diagnostics
+
+The Windows build includes a read-only MCP server. It runs on demand over standard input and output. No listener, service, task or stored credentials are required. Use an isolated SQL Server 2025 lab with synthetic data. The web replay never runs these tools.
+
+1. Run Setup.cmd and approve the sample lesson. For a source build run `dotnet build -c Release`, then run `dotnet bin/Release/net10.0/SaturdayExport.dll init`, followed by `review` and `check` in place of `init`. Use the same local instance for every step.
+2. In SSMS select SaturdayExportLab. Confirm Query Store is collecting with `SELECT actual_state_desc FROM sys.database_query_store_options;`. Run a few lab queries so there is history to read. Empty history can mean no eligible plans were captured.
+3. For session collection, review the [official procedure](https://github.com/amachanic/sp_whoisactive/releases) and install it as dbo.sp_WhoIsActive in SaturdayExportLab. Setup does not download or replace this third-party code. The other tools work independently. Use a lab account with the required read permissions for the DMVs and Query Store, SELECT on dbo.Lesson and EXECUTE on the procedure. Server performance state permissions can expose other sessions. Keep this instance isolated.
+4. In VS Code with Copilot, open the source folder and create `.vscode/mcp.json` using the example below. For an extracted Windows kit use the full path to SaturdayExport.exe as command and just ["mcp"] as args. Choose SQL2025, SQLEXPRESS or DEFAULT for EXPORT_INSTANCE. Review and start the server in the [MCP client](https://code.visualstudio.com/docs/copilot/customization/mcp-servers). Leave tool approval on.
+
+```json
+{
+  "servers": {
+    "export-lab": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["${workspaceFolder}/bin/Release/net10.0/SaturdayExport.dll", "mcp"],
+      "env": {"EXPORT_INSTANCE": "SQL2025"}
+    }
+  }
+}
+```
+
+Ask “Which verified lesson matches the slow weekend extract? Check current requests, blocking and recent plans. Separate what you see now from the example.”
+
+| Tool | Returned evidence |
+| --- | --- |
+| active_requests | Up to 20 current lab requests with SPIDs, blocker IDs, waits and reads |
+| query_history | Up to 20 Query Store runtime rows from the last day with query and plan IDs |
+| session_sample | One on-demand sp_WhoIsActive collection with up to 20 rows of numeric session counters. No background retention. |
+| search_lessons | Scoped SQL vector matches for the verified export example with revision, score and canonical finding |
+
+The [tool implementation](Diagnostics.cs) accepts no SQL, server names or file paths. The client can send results to its model. Use synthetic questions only. Inspect SQL text and XML locally in SSMS. Try the following while the other window runs a lab query.
+
+```sql
+USE SaturdayExportLab;
+EXEC dbo.sp_WhoIsActive @get_plans=1, @get_full_inner_text=1, @find_block_leaders=1;
+```
+
+Match session_id to blocking_session_id at the same instant. Open query_plan when available. For actual row counts run a safe SELECT with Include Actual Execution Plan enabled. Saturday's diagram illustrates a 2,250-fold underestimate. Today's export instead waits on SPID 142. These are simulated teaching cases.
+
+### External data cleanser
+
+[Disclosure.cs](Disclosure.cs) rebuilds an outbound example from a fixed training question, the selected scenario, approved fixture revision and cosine distance. Raw user text, retrieved free text and arbitrary diagnostics stay out. Unexpected tools or revisions stop the request. This deliberately limited filter applies to the external CLI only. It is not a general-purpose secret scanner. The local chat path can see the local packet and MCP clients control their own model requests.
+
+Run `node Test-Replay.mjs` to exercise the public guide and `node Test-Diagnostics.mjs` after building to exercise tool discovery and live lab reads. The latter reports a skip if the optional procedure is absent.

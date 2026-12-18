@@ -1,4 +1,5 @@
 using System.Text.Json;
+if (args is ["mcp"]) { await Diagnostics.Run(); return; }
 var models = new LocalModels();
 if (args.Length == 0 || args[0]=="site") { await Site.Run(); return; }
 var action=args[0];
@@ -22,6 +23,7 @@ if(action=="review")
 }
 if(action=="check")
 {
+    Disclosure.Check();
     await ExternalAnswer.Check();
     foreach(var q in new[]{Investigation.Question,"Why did the weekend extract finish late?"})
     {
@@ -40,9 +42,6 @@ if(action=="check")
 string question=args.ElementAtOrDefault(2) ?? Investigation.Question;
 var packet=Investigation.Investigate(question,args.ElementAtOrDefault(1) ?? "saturday",await memory.Recall(question,Investigation.Key));
 var json=JsonSerializer.Serialize(packet,new JsonSerializerOptions{WriteIndented=true});
-if(action=="external"){Console.WriteLine(await ExternalAnswer.ConfirmAndSend(json));return;}
+if(action=="external"){Console.WriteLine(await ExternalAnswer.ConfirmAndSend(Disclosure.Preview(packet)));return;}
 if(action=="preview"){ Console.WriteLine(JsonSerializer.Serialize(Integrations.Preview(packet),new JsonSerializerOptions{WriteIndented=true})); return; }
 Console.WriteLine(action=="ask" ? await models.Answer(json) : json);
-
-
-
