@@ -1,6 +1,6 @@
 # Saturday Export
 
-[Report a problem or propose a lesson](https://github.com/mfuller333/SaturdayExport/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
+[Local test results](#local-test-results) · [Run the tests](#build-and-test-from-source) · [Report a problem or propose a lesson](https://github.com/mfuller333/SaturdayExport/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
 
 
 [Play the interactive case](https://mfuller333.github.io/SaturdayExport/) · [Download for Windows x64](https://github.com/mfuller333/SaturdayExport/releases/latest/download/SaturdayExport-win-x64.zip) · [Releases and checksums](https://github.com/mfuller333/SaturdayExport/releases) · [Jira and PagerDuty](INTEGRATIONS.md)
@@ -160,7 +160,7 @@ ORDER BY Id, Revision;
 
 **4. Check the evidence.** Timing and blocking checks always run. The selected lesson can suggest additional checks from a fixed C# switch. A remembered instruction cannot execute SQL. Today's case never receives Saturday's replay result. The deterministic summary is a teaching fixture with fixed cases. A model response is separately labeled and can be wrong.
 
-**5. Feed an agent.** The `packet` command writes JSON to standard output. It includes Question, Scenario, Memories, Evidence, Finding and Unknown. Pass that object to your own tool adapter, or see [LocalModels.cs](LocalModels.cs) for the local chat request. Retrieved text belongs in the data message. Keep policy and authorization in application code. An MCP adapter could expose a read-only investigation tool with an authorized run ID and typed result. No MCP server ships in this project.
+**5. Feed an agent.** The `packet` command writes JSON to standard output. It includes Question, Scenario, Memories, Evidence, Finding and Unknown. Pass that object to your own tool adapter, or see [LocalModels.cs](LocalModels.cs) for the local chat request. Retrieved text belongs in the data message. Keep policy and authorization in application code. The included [read-only MCP server](#local-diagnostics) exposes four tools for the local lab.
 
 For real data, filter permissions before ranking, capture tool reads and coverage gaps, verify citations, and add a withdrawal process. This lab trusts the local operator. It has no multi-user isolation. Use only synthetic data.
 
@@ -202,28 +202,88 @@ The Windows ZIP includes the native sources and build script in native, plus the
 
 The optional GPU binary targets the build machine's compute capability 8.9. For a different GPU, use the source, Visual Studio 2022 x64 C++ tools and a compatible CUDA Toolkit. Run `native\Build.cmd` on your machine to compile for its GPU or `native\Build.cmd cpu` for C++ alone. Copy the DLLs from bin/native beside the executable. The model server handles its own GPU selection.
 
+## Local test results
+
+I tested [v1.3.1](https://github.com/mfuller333/SaturdayExport/tree/v1.3.1) on Windows x64 using synthetic data. The most important check was whether the lab could **remember the right lesson and still change its diagnosis**. On Saturday, revision 2 expanded the investigation from two checks to five. In the Today case, the same lesson came back, but the evidence pointed to SPID 142 blocking SPID 88. The lab left Saturday’s replay out of today’s answer.
+
+| Check | Result | What I verified |
+|---|---|---|
+| [Replay](Test-Replay.mjs) | 6 passed | All three predictions and five steps in each case, playback controls, review, recall and the blocking challenge. This test simulates the browser DOM. |
+| Browser | Passed | Checked the charts and written walkthrough at 320, 390 and 1,280 pixels. With JavaScript off, all four evidence packets and the 24 displayed vector values matched the recording. |
+| Build and download | Passed | Built the .NET 10 app and SQL Server 2025 DACPAC. Downloaded both release assets, verified SHA-256 checksums, extracted the ZIP and started the app. |
+| Live vector search | Passed | Both the original and reworded questions retrieved verified lesson `export` revision 2. An unrelated scope returned no matches. |
+| [MCP diagnostics](Test-Diagnostics.mjs) | 4 passed | Read active requests, Query Store history, a session sample and verified lessons. During a controlled delay, the DMV and `sp_WhoIsActive` returned the same session ID. |
+| [Release checks](Test-Release.ps1) | Passed | Both cases returned local model answers. Invalid input returned HTTP 400 and a foreign origin returned 403. Ticket and paging payloads were previews only. |
+
+For one 1,024-dimensional vector pair, SQL Server returned a cosine distance of **0.27422023**. C++ and CUDA each returned **0.27422025**. The absolute error before rounding was **2.37 × 10⁻⁸**, below the [0.00001 tolerance](NativeCompare.cs). This checks numeric agreement. It does not measure speed or diagnostic accuracy.
+
 ## Build and test from source
 
-Use the .NET 10 SDK and PowerShell 7 on Windows x64. No Python project or runtime is required.
+### 1. Replay the demo with Node.js alone
+
+I used Node.js 24. Run these commands from a terminal with Git installed. The replay uses built-in modules and needs no database, model or GPU. Expect six `PASS` lines.
 
 ```powershell
-git clone https://github.com/mfuller333/SaturdayExport.git
+git clone --branch v1.3.1 https://github.com/mfuller333/SaturdayExport.git
 Set-Location SaturdayExport
+node --check docs/site.js
+node Test-Replay.mjs
+```
+
+For a visual check, [play the learning loop](https://mfuller333.github.io/SaturdayExport/#learning), pause it and open **Before & after**. Try **Today** and check the blocking direction. Then [open the written walkthrough](https://mfuller333.github.io/SaturdayExport/walkthrough.html) with JavaScript disabled and expand each **Inspect agent JSON** section.
+
+### 2. Test the Windows package in recorded mode
+
+Continue from the repository root in PowerShell 7 on Windows x64 with the .NET 10 SDK. The build may download dependencies. Close any running copy of the site to free port 5278. These tests use the recording.
+
+```powershell
 dotnet build -c Release
-dotnet run -c Release -- site
-# Stop the site before testing the archive.
-# For live tests first configure local SQL and pull the embedding model.
-dotnet run -c Release -- init
-dotnet run -c Release -- review
-dotnet run -c Release -- check
-# Optional native build before publishing
-.\native\Build.cmd
+dotnet build database/SaturdayExportLab.sqlproj -c Release
 .\Publish.ps1
 .\Test-Release.ps1
+```
+
+`Publish.ps1` creates the ZIP and checksum under `bin` locally. The release test verifies the checksum, extracts a fresh copy, starts a temporary loopback site and checks the recording. To explore the source build yourself, run `dotnet run -c Release -- site` and stop it with Ctrl+C before further package tests.
+
+### 3. Check live retrieval and diagnostics
+
+Use an [isolated local SQL Server 2025 instance and embedding service](#install-the-optional-local-sql-backend). Reserve `SaturdayExportLab` for this sample. The commands below initialize the lab and explicitly approve the included synthetic correction. Set `EXPORT_INSTANCE` to `SQLEXPRESS` or `DEFAULT` instead if needed.
+
+```powershell
+$env:EXPORT_INSTANCE = 'SQL2025'
+ollama pull qwen3-embedding:0.6b
+dotnet run -c Release --no-build -- init
+dotnet run -c Release --no-build -- review
+dotnet run -c Release --no-build -- check
+node Test-Diagnostics.mjs
+.\Test-Release.ps1 -Live
+```
+
+Look for two matches to `export v2` and `PASS unrelated scope excluded`. The diagnostics test starts the built .NET server. If you see `spawn dotnet ENOENT`, check that `dotnet --version` works in that terminal. A missing optional procedure produces a `SKIP` for the session sample. See [local diagnostics](#local-diagnostics) for Query Store and procedure setup.
+
+To repeat the session comparison, [start a short delay](#watch-a-query-while-it-runs) in a separate lab window. While it runs, execute the following with `sp_WhoIsActive` installed. The check looks for a shared session ID across both reads. A delay alone does not demonstrate blocking.
+
+```powershell
+$env:EXPORT_CHECK_WAIT = '1'
+try { node Test-Diagnostics.mjs } finally { Remove-Item Env:EXPORT_CHECK_WAIT }
+```
+
+### 4. Add local answers and the native comparison
+
+With the [C++ and CUDA prerequisites](#c-and-cuda), build the DLLs **before** repackaging. Run this in the same terminal as step 3.
+
+```powershell
+ollama pull qwen3:8b
+.\native\Build.cmd
+.\Publish.ps1
 .\Test-Release.ps1 -Live -Native -Generate
 ```
 
-Omit -Native without CUDA and -Generate without the chat model. The archive test extracts a fresh folder under bin and starts a temporary loopback site. The source check compares paraphrases and revisions and rejects an unrelated scope. [Pages.ps1](Pages.ps1) rebuilds the static demo, the written walkthrough and example.json from [learning.json](learning.json). To refresh the recording, run `dotnet run -c Release -- loop` after the lab review. Inspect the output for the two synthetic revisions and the 24 sample coordinates before replacing learning.json with the JSON output. Run Pages.ps1 and node Test-Replay.mjs. Review every exported field before publishing.
+For local answers alone, pull the chat model and run `.\Test-Release.ps1 -Live -Generate` against the step 2 ZIP. For native checks alone, skip the chat download and omit `-Generate`. The generation check requires a nonempty answer. Review the explanation against the evidence yourself.
+
+### Refresh the recorded example
+
+[Pages.ps1](Pages.ps1) rebuilds the static demo, the written walkthrough and example.json from [learning.json](learning.json). To refresh the recording, run `dotnet run -c Release -- loop` after the lab review. Inspect the output for the two synthetic revisions and the 24 sample coordinates before replacing learning.json with the JSON output. Run Pages.ps1 and node Test-Replay.mjs. Review every exported field before publishing.
 
 ## Troubleshooting and limits
 
