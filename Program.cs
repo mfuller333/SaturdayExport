@@ -3,9 +3,14 @@ if (args is ["mcp"]) { await Diagnostics.Run(); return; }
 var models = new LocalModels();
 if (args.Length == 0 || args[0]=="site") { await Site.Run(); return; }
 var action=args[0];
-if(action is not ("init" or "review" or "check" or "packet" or "ask" or "preview" or "cpu" or "gpu" or "external")) throw new ArgumentException("Use site, init, review, check, packet, preview, ask, external, cpu or gpu.");
+if(action is not ("loop" or "init" or "review" or "check" or "packet" or "ask" or "preview" or "cpu" or "gpu" or "external")) throw new ArgumentException("Use site, init, review, loop, check, packet, preview, ask, external, cpu or gpu.");
 await using var db = await MemoryStore.Open(action=="init");
 var memory = new MemoryStore(db,models);
+if(action=="loop")
+{
+    Console.WriteLine(JsonSerializer.Serialize(await LearningReplay.Read(memory,models)));
+    return;
+}
 if(action is "gpu" or "cpu"){await NativeCompare.Run(models,memory,action=="gpu");return;}
 if(action=="init")
 {

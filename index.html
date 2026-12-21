@@ -69,6 +69,30 @@ a{color:#126759;text-underline-offset:3px}
 .clock{background:#c3dbd0;height:4px;margin-top:6px;border-radius:3px;overflow:hidden}
 #elapsed{background:#168768;height:100%}
 @media(max-width:560px){.playbar{flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 16px}.cue{order:3;flex-basis:100%}}
+#learning{background:white;border:1px solid #bfd5cb;border-radius:16px;overflow:hidden;margin-bottom:24px;scroll-margin:14px}
+.launch{background:linear-gradient(105deg,#e0f1e6,#f5f8ef);padding:18px 24px;gap:12px}
+.launch h2{margin:2px 0;font-size:clamp(18px,2vw,22px)}
+#loopStatus:empty{display:none}#loopStatus{padding:8px 24px}
+#loopPanel{scroll-margin:12px}#chapters{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+#chapters button{text-align:left;background:none;color:#bdd6d0;border:none;border-top:3px solid #456760;padding:7px 0 0;border-radius:0;font-size:13px}
+#chapters button.past{color:#a2e2c5;border-color:#7ad9b1}
+#chapters button[aria-current=step]{color:#ffda98;border-color:#ffbf62}
+#loopPause{background:#126759;color:white;min-width:82px}
+#loopProgress{background:#168768;height:100%}
+#loopLead{max-width:80ch;color:#415e58}
+#loopCards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+#loopCards section{border-radius:12px;padding:18px;background:#fbf3e6;border:1px solid #eedec4;overflow-wrap:anywhere}
+#loopCards section+section{background:#eaf5ef;border-color:#c7e2d6}
+#loopCards section:first-child small{color:#825525}
+#loopCards h3{font:normal 26px/1.15 Georgia;margin:7px 0 10px}
+#loopCards p{font-size:15px;margin:7px 0}
+#loopCards .checklist{font-size:13px;font-weight:600;line-height:1.6;border-top:1px solid #15353121;padding-top:10px}
+#loopTakeaway{border-left:4px solid #18755f;padding:6px 14px;margin:18px 0;font-weight:600}
+#loopDetails{margin:0;padding:12px 16px}#loopJson{max-height:300px;overflow:auto}
+#vectorStrip{display:flex;align-items:center;gap:5px;height:76px;margin:8px 0;background:linear-gradient(transparent 49%,#93b8ab 49% 51%,transparent 51%)}
+#vectorStrip i{flex:1;border-radius:3px;background:#167766;position:relative}
+#vectorStrip i.neg{background:#c98237}
+@media(max-width:760px){#chapters{grid-template-columns:repeat(4,1fr)}#loopCards{grid-template-columns:1fr;gap:10px}.launch,#learning .work,#learning .rail{padding:15px}#loopCards section{padding:13px}#loopCards h3{font-size:22px}#learning .playbar{gap:6px}#learning .playbar button{padding:7px 9px}#chapters button{font-size:12px}#learning .rail .split{gap:5px}#loopPause{min-width:68px}}
 </style>
 <header><nav><b><svg viewBox="0 0 72 62" width="56" height="52" role="img" aria-label="Ginger cat wearing sunglasses">
 <path fill="#eda95a" stroke="#ffda94" stroke-width="2" d="M9 30 10 4 27 15 Q36 12 45 15 L62 4 63 30 C71 64 1 64 9 30Z"/>
@@ -81,7 +105,36 @@ a{color:#126759;text-underline-offset:3px}
 <select id="source" aria-label="Data source"><option value="demo">Recorded vector demo</option><option value="live">Local SQL + embeddings</option></select></nav></header>
 <main><div class="hero"><img alt="Morning coffee beside a laptop showing the export timeline" src="morning.png" style="width:100%;max-height:285px;object-fit:cover;border-radius:14px;display:block;margin-bottom:20px"><small>Investigation lab &nbsp; / &nbsp; Synthetic telemetry</small>
 <h1>Where did the half hour go?</h1>
-<p id="mode"></p><a href="#lab">Build your own lab ↓</a></div>
+<a href="#lab">Build your own lab ↓</a></div>
+<section id="learning" aria-label="Learning loop">
+  <div class="split launch">
+    <div><small>Guided demo · 60 seconds</small><h2>Watch one reviewed lesson change the answer</h2>
+    <span class="muted" id="loopMode">Recorded SQL searches · Synthetic cases · No setup</span></div>
+    <div class="row"><button id="loopStart" class="primary">Play learning loop ▶</button><button id="jumpCompare">Before &amp; after</button></div>
+  </div>
+  <p role="status" id="loopStatus"></p>
+  <div id="loopPanel" hidden>
+    <div class="rail">
+      <div class="split"><span id="loopLabel"></span><span id="loopCount" aria-live="polite"></span></div>
+      <div id="chapters" aria-label="Learning stages"></div>
+    </div>
+    <div class="playbar">
+      <button id="loopBack" aria-label="Previous learning stage">←</button>
+      <button id="loopPause">Pause</button>
+      <div class="cue"><span id="loopCue"></span><div class="clock"><div id="loopProgress"></div></div></div>
+      <button id="loopNext">Next →</button><button id="loopClose" aria-label="Close learning loop">Close</button>
+    </div>
+    <div class="work">
+      <small id="loopKicker"></small>
+      <h2 id="loopTitle" tabindex="-1"></h2><p id="loopLead"></p>
+      <div id="loopCards"></div>
+      <div id="dimensions" hidden><div id="vectorStrip" aria-hidden="true"></div><span class="muted">First 24 of 1,024 values · Positive above the line, negative below</span></div>
+      <div id="loopTakeaway"></div>
+      <details id="loopDetails"><summary>Inspect this step’s evidence</summary><pre id="loopJson"></pre></details>
+    </div>
+  </div>
+</section>
+<h2>Explore a single run</h2><p id="mode"></p>
 <div class="split"><div class="row"><button id="saturday">Saturday · 06:24</button><button id="today">Today · In progress</button></div><span class="muted">Times in Central</span></div>
 <form class="row" style="margin-top:14px"><input type="text" maxlength="400" id="question" aria-label="Question" required value="Why is the morning file taking so long?"><label hidden id="toggle"><input type="checkbox" id="generate"> Local model answer</label><button class="primary" id="start">Investigate →</button></form>
 <div id="quiz" class="row" style="margin:18px 0"><b>What would you suspect?</b><button data-pick="saturday">Stale statistics</button><button data-pick="today">Blocking</button><button data-pick="other">More output rows</button></div><div id="feedback" aria-live="polite"></div><p role="status" id="status"></p>

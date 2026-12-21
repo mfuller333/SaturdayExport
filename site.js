@@ -8,6 +8,7 @@ const liveMode=()=>el('source').value==='live';
 
 function reset(run,clearGuess=true){
   pause();
+  closeLesson();
   current=run;
   ++sequence;
   packet=null;
@@ -21,7 +22,9 @@ function reset(run,clearGuess=true){
 }
 function mode(){
   const live=liveMode();
-  el('toggle').hidden=el('quiz').hidden=live;
+  el('loopMode').textContent=live?'Local SQL search · Fixed example questions · Requires reviewed v2':'Recorded SQL searches · Synthetic cases · No setup';
+  el('toggle').hidden=!live;
+  el('quiz').hidden=live;
   el('question').readOnly=!live;
   if(!live)el('question').value=promptText;
   el('mode').textContent=live?'Click Investigate to search local vectors and automatically walk through simulated evidence.':
@@ -123,7 +126,7 @@ el('playback').onclick=()=>{
 };
 el('finish').onclick=()=>show(4);
 for(const id of ['code','gpu'])el(id).ontoggle=()=>{if(el(id).open)pause();};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();pauseLoop();}});
 function show(index,auto=false){
   pause();
   remaining=seconds[index];
@@ -193,8 +196,8 @@ function show(index,auto=false){
     }
   }else{
     heading('05 / Conclusion',old?'Where the 30 minutes went':'What is holding up the file?',p.Finding);
-    if(guess)card(guess===current?'Your prediction fits':'Revisit your prediction',
-      picksAsText()+' · '+(old?'The replay supports a statistics problem.':'The current blocking chain identifies the wait.'));
+    if(guess)card(old && !full?'Cause still open':guess===current?'Your prediction fits':'Revisit your prediction',
+      picksAsText()+' · '+(old?(full?'The replay supports a statistics problem.':'Only the slow step has been identified.'):'The current blocking chain identifies the wait.'));
     card('Next question',p.Unknown);
     card('Evidence packet','Below, inspect the full JSON supplied to the optional agent, including the lesson revision and the checks for this run.');
   }
@@ -218,4 +221,180 @@ for(const button of picks)button.onclick=()=>{
   guess=button.dataset.pick;reset(current,false);
   el('feedback').textContent='Prediction saved for this run. Select Investigate to test it.';
 };
+// The animation replays a completed human review. No browser action approves a note.
+const stages=['Investigate','Discover','Review','Embed','Recall','Challenge','Compare'];
+const lengths=[9,12,10,9,10,10,0];
+let lesson=null, chapter=0, left=0, running=null, request=0;
+const chapters=stages.map((label,i)=>{
+  const b=document.createElement('button');
+  b.textContent=(i+1)+' · '+label;
+  b.onclick=()=>present(i);
+  el('chapters').append(b);
+  return b;
+});
+function stopLesson(){
+  if(running!==null)clearInterval(running);
+  running=null;
+}
+function closeLesson(){
+  ++request;
+  stopLesson();
+  lesson=null;
+  el('loopPanel').hidden=true;
+  el('loopStatus').textContent='';
+  el('loopStart').textContent='Play learning loop ▶';
+}
+async function loadLesson(live){
+  const response=await fetch(live?'/learning':'/learning.json',{method:live?'POST':'GET'});
+  if(!response.ok)throw Error(response.status===429?'The lab is busy. Try again shortly.':'Run Setup.cmd and review the lesson, or select the recorded demo.');
+  return response.json();
+}
+async function startLesson(compare){
+  const previous=lesson;
+  reset(current);
+  const id=request;
+  el('loopStatus').textContent=liveMode()?'Comparing approved SQL revisions with local embeddings…':'Opening the recorded investigation…';
+  try{
+    const data=previous??await loadLesson(liveMode());
+    if(request!==id)return;
+    if(data.Before.Memories[0].Lesson.Revision!==1 || data.After.Memories[0].Lesson.Revision!==2 ||
+        data.Challenge.Scenario!=='today' || data.Challenge.Evidence.replay || data.Rephrased.Memories[0].Lesson.Revision!==2)
+      throw Error('This comparison needs the original and reviewed examples.');
+    lesson=data;
+    el('loopStatus').textContent='';
+    el('loopStart').textContent='Restart loop ↻';
+    el('loopPanel').hidden=false;
+    present(compare?6:0,!compare);
+    el('loopPanel').scrollIntoView({block:'start'});
+  }catch(error){
+    if(request===id)el('loopStatus').textContent=error.message;
+  }
+}
+function updateLoopClock(){
+  const done=chapter===6, playing=running!==null;
+  el('loopPause').textContent=done?'Replay ↻':playing?'Pause':'Resume';
+  el('loopCue').textContent=done?'Comparison complete':(playing?'Next · ':'Paused · ')+stages[chapter+1]+(playing?' in '+left+'s':'');
+  el('loopProgress').style.width=(done?100:100*(1-left/lengths[chapter]))+'%';
+}
+function pauseLoop(){
+  stopLesson();
+  if(lesson)updateLoopClock();
+}
+function playLoop(){
+  if(!lesson || document.hidden || chapter===6 || running!==null)return;
+  running=setInterval(()=>{
+    if(--left===0)present(chapter+1,true);
+    else updateLoopClock();
+  },1000);
+  updateLoopClock();
+}
+function panel(label,title,body,checks){
+  const box=document.createElement('section');
+  for(const [tag,value] of [['small',label],['h3',title],['p',body],['p',checks]]){
+    const part=document.createElement(tag);
+    part.textContent=value;
+    box.append(part);
+  }
+  box.children[3].className='checklist';
+  el('loopCards').append(box);
+}
+function present(i,auto=false){
+  if(!lesson)return;
+  stopLesson();
+  chapter=i;
+  left=lengths[i];
+  const {Before:a,After:b,Rephrased:r,Challenge:c,Preview}=lesson;
+  const old=a.Memories[0], hit=b.Memories[0], other=r.Memories[0];
+  const checks=p=>Object.keys(p.Evidence).map(k=>names[k]).join(' · ');
+  const distance=h=>'Cosine distance '+h.Distance.toFixed(4);
+  const ev=b.Evidence;
+  el('loopCards').replaceChildren();
+  el('loopDetails').open=false;
+  el('dimensions').hidden=i!==3;
+  el('loopLabel').textContent=liveMode()?'Local vector search · Synthetic review':'Recorded vector search · Synthetic review';
+  el('loopCount').textContent='Stage '+(i+1)+' of 7';
+  el('loopBack').disabled=i===0;
+  el('loopNext').textContent=i===6?'Explore runs ↓':'Next →';
+  chapters.forEach((button,n)=>{
+    button.className=n<i?'past':'';
+    button.setAttribute('aria-current',n===i?'step':'false');
+  });
+  function describe(kicker,title,lead,takeaway,details){
+    el('loopKicker').textContent=kicker;
+    el('loopTitle').textContent=title;
+    el('loopLead').textContent=lead;
+    el('loopTakeaway').textContent=takeaway;
+    el('loopJson').textContent=JSON.stringify(details,null,2);
+  }
+  switch(i){
+    case 0:
+      describe('Saturday · 05:00 Central',a.Question,'The file arrived at 06:24. The export succeeded, but similar runs usually finish by 05:54.',
+        'We found the slow step. We still need to explain why it slowed down.',a);
+      panel('Before · export v1','Two checks',old.Lesson.Finding,checks(a)+' · '+distance(old));
+      panel('What we know','30 extra minutes',a.Evidence.timings,a.Evidence.blocking);
+      break;
+    case 1:
+      describe('Investigation · Test copy','Why did the plan change?','A DBA compared the plan, the histogram and the order of events, then tested a correction on a copy.',
+        'The replay changed two things together. It cannot tell us which change alone would have been enough.',ev);
+      panel('Execution plan','800 estimated → 1.8M actual',ev.plan,'The optimizer underestimated the row count by 2,250×.');
+      panel('Load & replay','42 min → 12 min',ev.schedule,ev.replay);
+      break;
+    case 2:
+      describe('Human review · Recorded decision','Which lesson should future searches find?','This example replays a completed review. Your predictions stay separate from approved knowledge.',
+        'The reviewed correction becomes export v2. Revision 1 stays in history. No model weights change.',{previous:old.Lesson,approved:hit.Lesson});
+      panel('Unverified draft','“Assume a network fault”','No network measurement supports that guess. Matching the question word for word does not make it reliable.','Excluded from search · No embedding');
+      panel('Verified correction',hit.Lesson.Source,hit.Lesson.Finding,'Added checks · Execution plan, load schedule and controlled replay');
+      break;
+    case 3:
+      describe('SQL Server 2025 · VECTOR(1024)','How the correction becomes searchable','The local encoder turns the reviewed finding into 1,024 numbers. SQL stores the vector with the lesson ID, revision and source.',
+        'At search time SQL compares the question with the latest verified revision of each lesson using cosine distance.',{lesson:hit.Lesson,dimensions:1024,first24:Preview});
+      panel('Stored lesson','export · v2',hit.Lesson.Source,'Verified · 1,024 dimensions');
+      panel('Search boundary','Only approved notes','The search checks the encoder, query scope and distance before suggesting tools.','Scope · '+hit.Lesson.QueryKey+' · Distance limit 0.65');
+      el('vectorStrip').replaceChildren();
+      const scale=35/Math.max(0.00001,...Preview.map(Math.abs));
+      Preview.forEach(value=>{
+        const bar=document.createElement('i');
+        bar.className=value<0?'neg':'pos';
+        bar.style.height=Math.abs(value)*scale+'px';
+        bar.style.top=(-value*scale/2)+'px';
+        el('vectorStrip').append(bar);
+      });
+      break;
+    case 4:
+      describe('Recall · Different wording',r.Question,'The question changed. The job and Saturday’s evidence stayed the same.',
+        'A match suggests what to check. The measurements decide whether the lesson applies.',r);
+      panel('Vector match','export · v'+other.Lesson.Revision,other.Lesson.Finding,distance(other)+' · Lower is closer');
+      panel('Five checks', 'The filter explains the delay',r.Finding,checks(r));
+      break;
+    case 5:
+      describe('Counterexample · Today','Same question, different cause',c.Question,
+        'Investigate why SPID 142 holds the lock. Saturday’s replay does not apply to an export that is still running.',c);
+      panel('Prior explanation ruled out','The histogram is current',c.Evidence.schedule,c.Evidence.plan);
+      panel('Direct evidence','18 minutes blocked',c.Evidence.blocking,'SPID 142 → SPID 88 · Final runtime unknown');
+      break;
+    case 6:
+      describe('Before & after · Same Saturday run','What did the investigation learn?',a.Question+' Both versions see the same 84-minute export.',
+        'The reviewed lesson added three checks. Today the plan and histogram rule out the old explanation. The blocking chain identifies the wait.',{before:a,after:b,rephrased:r,challenge:c});
+      panel('Before · export v1','Where it slowed down',a.Finding,'2 checks · '+checks(a));
+      panel('After · export v2','Why it slowed down',b.Finding,'5 checks · '+checks(b));
+      break;
+  }
+  updateLoopClock();
+  if(auto)playLoop();
+}
+el('loopStart').onclick=()=>startLesson(false);
+el('jumpCompare').onclick=()=>startLesson(true);
+el('loopBack').onclick=()=>{if(chapter>0)present(chapter-1);};
+el('loopNext').onclick=()=>{
+  if(chapter<6)return present(chapter+1);
+  closeLesson();
+  el(current).focus();el(current).scrollIntoView({block:'center'});
+};
+el('loopPause').onclick=()=>{
+  if(chapter===6)present(0,true);
+  else if(running!==null)pauseLoop();
+  else playLoop();
+};
+el('loopDetails').ontoggle=()=>{if(el('loopDetails').open)pauseLoop();};
+el('loopClose').onclick=()=>{closeLesson();el('loopStart').focus();};
 mode();

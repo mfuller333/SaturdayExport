@@ -1,70 +1,4 @@
-const cases={
-  "saturday": {
-    "Question": "Why is the morning file taking so long?",
-    "Scenario": "saturday",
-    "Memories": [
-      {
-        "Lesson": {
-          "Id": "export",
-          "Revision": 2,
-          "QueryKey": "daily-export",
-          "Finding": "Delayed morning export file after the weekend load finished late. The latest business date was missing from the statistics histogram. Compare the plan and rule out unrelated blocking.",
-          "Source": "Training case A, reviewed replay",
-          "Checks": [
-            "timings",
-            "blocking",
-            "plan",
-            "schedule",
-            "replay"
-          ]
-        },
-        "Distance": 0.2755158543586731,
-        "Score": 0.7244841456413269
-      }
-    ],
-    "Evidence": {
-      "timings": "05:00–06:24 Central. 84 min vs 54 min median (53, 54, 55 at similar volume). Filter 12 → 42 min. Same output rows, 15× logical reads.",
-      "blocking": "20 min blocking belonged to another application. Export lock wait 4 seconds.",
-      "plan": "Hash join changed to nested loops with key lookups. Estimated 800 rows, actual 1800000. Physical reads and PAGEIOLATCH_SH increased.",
-      "schedule": "Statistics finished 04:30, load finished 04:52 Central. Histogram stopped at Friday.",
-      "replay": "Isolated replay with original statistics: 42 min. Refreshing date statistics and recompiling: 12 min."
-    },
-    "Finding": "The filter accounts for all 30 extra minutes [timings]. Statistics missed the load. The plan underestimated rows by 2,250× [schedule] [plan] [replay].",
-    "Unknown": "Why did the overnight load finish late?"
-  },
-  "today": {
-    "Question": "Why is the morning file taking so long?",
-    "Scenario": "today",
-    "Memories": [
-      {
-        "Lesson": {
-          "Id": "export",
-          "Revision": 2,
-          "QueryKey": "daily-export",
-          "Finding": "Delayed morning export file after the weekend load finished late. The latest business date was missing from the statistics histogram. Compare the plan and rule out unrelated blocking.",
-          "Source": "Training case A, reviewed replay",
-          "Checks": [
-            "timings",
-            "blocking",
-            "plan",
-            "schedule",
-            "replay"
-          ]
-        },
-        "Distance": 0.2755158543586731,
-        "Score": 0.7244841456413269
-      }
-    ],
-    "Evidence": {
-      "timings": "05:00 Central start. Still running. Typical duration 54 min. Final runtime unknown.",
-      "blocking": "SPID 142 directly blocks export SPID 88. Lock wait 18 minutes.",
-      "plan": "Same hash join as baseline. No observed plan change.",
-      "schedule": "Load finished 04:15, statistics finished 04:30 Central. Histogram includes today."
-    },
-    "Finding": "SPID 142 has blocked the export for 18 minutes [blocking]. The prior plan regression is absent [plan].",
-    "Unknown": "Why is SPID 142 holding the lock?"
-  }
-};
+const recording={"Before":{"Question":"Why is the morning file taking so long?","Scenario":"saturday","Memories":[{"Lesson":{"Id":"export","Revision":1,"QueryKey":"daily-export","Finding":"Slow morning file delivery. Compare the longest export step with previous Saturdays.","Source":"Training case A, initial review","Checks":["timings"]},"Distance":0.20433032512664795,"Score":0.795669674873352}],"Evidence":{"timings":"05:00\u201306:24 Central. 84 min vs 54 min median (53, 54, 55 at similar volume). Filter 12 \u2192 42 min. Same output rows, 15\u00D7 logical reads.","blocking":"20 min blocking belonged to another application. Export lock wait 4 seconds."},"Finding":"The filter accounts for all 30 extra minutes [timings]. Cause unresolved. Check the plan and load sequence.","Unknown":"Why did the overnight load finish late?"},"After":{"Question":"Why is the morning file taking so long?","Scenario":"saturday","Memories":[{"Lesson":{"Id":"export","Revision":2,"QueryKey":"daily-export","Finding":"Delayed morning export file after the weekend load finished late. The latest business date was missing from the statistics histogram. Compare the plan and rule out unrelated blocking.","Source":"Training case A, reviewed replay","Checks":["timings","blocking","plan","schedule","replay"]},"Distance":0.27422022819519043,"Score":0.7257797718048096}],"Evidence":{"timings":"05:00\u201306:24 Central. 84 min vs 54 min median (53, 54, 55 at similar volume). Filter 12 \u2192 42 min. Same output rows, 15\u00D7 logical reads.","blocking":"20 min blocking belonged to another application. Export lock wait 4 seconds.","plan":"Hash join changed to nested loops with key lookups. Estimated 800 rows, actual 1800000. Physical reads and PAGEIOLATCH_SH increased.","schedule":"Statistics finished 04:30, load finished 04:52 Central. Histogram stopped at Friday.","replay":"Isolated replay with original statistics: 42 min. Refreshing date statistics and recompiling: 12 min."},"Finding":"The filter accounts for all 30 extra minutes [timings]. Statistics missed the load. The plan underestimated rows by 2,250\u00D7 [schedule] [plan] [replay].","Unknown":"Why did the overnight load finish late?"},"Rephrased":{"Question":"Why did the weekend extract finish late?","Scenario":"saturday","Memories":[{"Lesson":{"Id":"export","Revision":2,"QueryKey":"daily-export","Finding":"Delayed morning export file after the weekend load finished late. The latest business date was missing from the statistics histogram. Compare the plan and rule out unrelated blocking.","Source":"Training case A, reviewed replay","Checks":["timings","blocking","plan","schedule","replay"]},"Distance":0.24321025609970093,"Score":0.7567897439002991}],"Evidence":{"timings":"05:00\u201306:24 Central. 84 min vs 54 min median (53, 54, 55 at similar volume). Filter 12 \u2192 42 min. Same output rows, 15\u00D7 logical reads.","blocking":"20 min blocking belonged to another application. Export lock wait 4 seconds.","plan":"Hash join changed to nested loops with key lookups. Estimated 800 rows, actual 1800000. Physical reads and PAGEIOLATCH_SH increased.","schedule":"Statistics finished 04:30, load finished 04:52 Central. Histogram stopped at Friday.","replay":"Isolated replay with original statistics: 42 min. Refreshing date statistics and recompiling: 12 min."},"Finding":"The filter accounts for all 30 extra minutes [timings]. Statistics missed the load. The plan underestimated rows by 2,250\u00D7 [schedule] [plan] [replay].","Unknown":"Why did the overnight load finish late?"},"Challenge":{"Question":"Why is the morning file taking so long?","Scenario":"today","Memories":[{"Lesson":{"Id":"export","Revision":2,"QueryKey":"daily-export","Finding":"Delayed morning export file after the weekend load finished late. The latest business date was missing from the statistics histogram. Compare the plan and rule out unrelated blocking.","Source":"Training case A, reviewed replay","Checks":["timings","blocking","plan","schedule","replay"]},"Distance":0.27422022819519043,"Score":0.7257797718048096}],"Evidence":{"timings":"05:00 Central start. Still running. Typical duration 54 min. Final runtime unknown.","blocking":"SPID 142 directly blocks export SPID 88. Lock wait 18 minutes.","plan":"Same hash join as baseline. No observed plan change.","schedule":"Load finished 04:15, statistics finished 04:30 Central. Histogram includes today."},"Finding":"SPID 142 has blocked the export for 18 minutes [blocking]. The prior plan regression is absent [plan].","Unknown":"Why is SPID 142 holding the lock?"},"Preview":[-0.016218074,-0.008607627,-0.012799003,-0.068631805,0.041377526,-0.025070144,0.005700819,-0.06506606,-0.096698254,-0.02448553,-0.035084773,-0.015014152,-0.009267894,-0.011618287,-0.063008994,0.08313604,-0.04273499,-0.050211247,0.009676696,0.06835982,-0.010064056,-0.04482851,0.00034716353,0.015304421]};
 // Michael Fuller | Saturday Export | Guided investigation of two synthetic runs
 const el=id=>document.getElementById(id);
 const promptText=el('question').value;
@@ -75,6 +9,7 @@ const liveMode=()=>el('source').value==='live';
 
 function reset(run,clearGuess=true){
   pause();
+  closeLesson();
   current=run;
   ++sequence;
   packet=null;
@@ -88,7 +23,9 @@ function reset(run,clearGuess=true){
 }
 function mode(){
   const live=liveMode();
-  el('toggle').hidden=el('quiz').hidden=live;
+  el('loopMode').textContent=live?'Local SQL search · Fixed example questions · Requires reviewed v2':'Recorded SQL searches · Synthetic cases · No setup';
+  el('toggle').hidden=!live;
+  el('quiz').hidden=live;
   el('question').readOnly=!live;
   if(!live)el('question').value=promptText;
   el('mode').textContent=live?'Click Investigate to search local vectors and automatically walk through simulated evidence.':
@@ -102,7 +39,7 @@ async function investigate(run){
   el('status').textContent='Preparing the investigation…';
   try{
 
-    const p=cases[run],answer=null;
+    const p=run==='today'?recording.Challenge:recording.After,answer=null;
     el('badge').textContent=run==='today'?'Running':'Succeeded · +30 min';
     el('summary').textContent=p.Finding;
     el('bars').hidden=run==='today';
@@ -185,7 +122,7 @@ el('playback').onclick=()=>{
 };
 el('finish').onclick=()=>show(4);
 for(const id of ['code','gpu'])el(id).ontoggle=()=>{if(el(id).open)pause();};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();pauseLoop();}});
 function show(index,auto=false){
   pause();
   remaining=seconds[index];
@@ -255,8 +192,8 @@ function show(index,auto=false){
     }
   }else{
     heading('05 / Conclusion',old?'Where the 30 minutes went':'What is holding up the file?',p.Finding);
-    if(guess)card(guess===current?'Your prediction fits':'Revisit your prediction',
-      picksAsText()+' · '+(old?'The replay supports a statistics problem.':'The current blocking chain identifies the wait.'));
+    if(guess)card(old && !full?'Cause still open':guess===current?'Your prediction fits':'Revisit your prediction',
+      picksAsText()+' · '+(old?(full?'The replay supports a statistics problem.':'Only the slow step has been identified.'):'The current blocking chain identifies the wait.'));
     card('Next question',p.Unknown);
     card('Evidence packet','Below, inspect the full JSON supplied to the optional agent, including the lesson revision and the checks for this run.');
   }
@@ -280,5 +217,177 @@ for(const button of picks)button.onclick=()=>{
   guess=button.dataset.pick;reset(current,false);
   el('feedback').textContent='Prediction saved for this run. Select Investigate to test it.';
 };
+// The animation replays a completed human review. No browser action approves a note.
+const stages=['Investigate','Discover','Review','Embed','Recall','Challenge','Compare'];
+const lengths=[9,12,10,9,10,10,0];
+let lesson=null, chapter=0, left=0, running=null, request=0;
+const chapters=stages.map((label,i)=>{
+  const b=document.createElement('button');
+  b.textContent=(i+1)+' · '+label;
+  b.onclick=()=>present(i);
+  el('chapters').append(b);
+  return b;
+});
+function stopLesson(){
+  if(running!==null)clearInterval(running);
+  running=null;
+}
+function closeLesson(){
+  ++request;
+  stopLesson();
+  lesson=null;
+  el('loopPanel').hidden=true;
+  el('loopStatus').textContent='';
+  el('loopStart').textContent='Play learning loop ▶';
+}
+async function loadLesson(){return recording;}
+async function startLesson(compare){
+  const previous=lesson;
+  reset(current);
+  const id=request;
+  el('loopStatus').textContent=liveMode()?'Comparing approved SQL revisions with local embeddings…':'Opening the recorded investigation…';
+  try{
+    const data=previous??await loadLesson(liveMode());
+    if(request!==id)return;
+    if(data.Before.Memories[0].Lesson.Revision!==1 || data.After.Memories[0].Lesson.Revision!==2 ||
+        data.Challenge.Scenario!=='today' || data.Challenge.Evidence.replay || data.Rephrased.Memories[0].Lesson.Revision!==2)
+      throw Error('This comparison needs the original and reviewed examples.');
+    lesson=data;
+    el('loopStatus').textContent='';
+    el('loopStart').textContent='Restart loop ↻';
+    el('loopPanel').hidden=false;
+    present(compare?6:0,!compare);
+    el('loopPanel').scrollIntoView({block:'start'});
+  }catch(error){
+    if(request===id)el('loopStatus').textContent=error.message;
+  }
+}
+function updateLoopClock(){
+  const done=chapter===6, playing=running!==null;
+  el('loopPause').textContent=done?'Replay ↻':playing?'Pause':'Resume';
+  el('loopCue').textContent=done?'Comparison complete':(playing?'Next · ':'Paused · ')+stages[chapter+1]+(playing?' in '+left+'s':'');
+  el('loopProgress').style.width=(done?100:100*(1-left/lengths[chapter]))+'%';
+}
+function pauseLoop(){
+  stopLesson();
+  if(lesson)updateLoopClock();
+}
+function playLoop(){
+  if(!lesson || document.hidden || chapter===6 || running!==null)return;
+  running=setInterval(()=>{
+    if(--left===0)present(chapter+1,true);
+    else updateLoopClock();
+  },1000);
+  updateLoopClock();
+}
+function panel(label,title,body,checks){
+  const box=document.createElement('section');
+  for(const [tag,value] of [['small',label],['h3',title],['p',body],['p',checks]]){
+    const part=document.createElement(tag);
+    part.textContent=value;
+    box.append(part);
+  }
+  box.children[3].className='checklist';
+  el('loopCards').append(box);
+}
+function present(i,auto=false){
+  if(!lesson)return;
+  stopLesson();
+  chapter=i;
+  left=lengths[i];
+  const {Before:a,After:b,Rephrased:r,Challenge:c,Preview}=lesson;
+  const old=a.Memories[0], hit=b.Memories[0], other=r.Memories[0];
+  const checks=p=>Object.keys(p.Evidence).map(k=>names[k]).join(' · ');
+  const distance=h=>'Cosine distance '+h.Distance.toFixed(4);
+  const ev=b.Evidence;
+  el('loopCards').replaceChildren();
+  el('loopDetails').open=false;
+  el('dimensions').hidden=i!==3;
+  el('loopLabel').textContent=liveMode()?'Local vector search · Synthetic review':'Recorded vector search · Synthetic review';
+  el('loopCount').textContent='Stage '+(i+1)+' of 7';
+  el('loopBack').disabled=i===0;
+  el('loopNext').textContent=i===6?'Explore runs ↓':'Next →';
+  chapters.forEach((button,n)=>{
+    button.className=n<i?'past':'';
+    button.setAttribute('aria-current',n===i?'step':'false');
+  });
+  function describe(kicker,title,lead,takeaway,details){
+    el('loopKicker').textContent=kicker;
+    el('loopTitle').textContent=title;
+    el('loopLead').textContent=lead;
+    el('loopTakeaway').textContent=takeaway;
+    el('loopJson').textContent=JSON.stringify(details,null,2);
+  }
+  switch(i){
+    case 0:
+      describe('Saturday · 05:00 Central',a.Question,'The file arrived at 06:24. The export succeeded, but similar runs usually finish by 05:54.',
+        'We found the slow step. We still need to explain why it slowed down.',a);
+      panel('Before · export v1','Two checks',old.Lesson.Finding,checks(a)+' · '+distance(old));
+      panel('What we know','30 extra minutes',a.Evidence.timings,a.Evidence.blocking);
+      break;
+    case 1:
+      describe('Investigation · Test copy','Why did the plan change?','A DBA compared the plan, the histogram and the order of events, then tested a correction on a copy.',
+        'The replay changed two things together. It cannot tell us which change alone would have been enough.',ev);
+      panel('Execution plan','800 estimated → 1.8M actual',ev.plan,'The optimizer underestimated the row count by 2,250×.');
+      panel('Load & replay','42 min → 12 min',ev.schedule,ev.replay);
+      break;
+    case 2:
+      describe('Human review · Recorded decision','Which lesson should future searches find?','This example replays a completed review. Your predictions stay separate from approved knowledge.',
+        'The reviewed correction becomes export v2. Revision 1 stays in history. No model weights change.',{previous:old.Lesson,approved:hit.Lesson});
+      panel('Unverified draft','“Assume a network fault”','No network measurement supports that guess. Matching the question word for word does not make it reliable.','Excluded from search · No embedding');
+      panel('Verified correction',hit.Lesson.Source,hit.Lesson.Finding,'Added checks · Execution plan, load schedule and controlled replay');
+      break;
+    case 3:
+      describe('SQL Server 2025 · VECTOR(1024)','How the correction becomes searchable','The local encoder turns the reviewed finding into 1,024 numbers. SQL stores the vector with the lesson ID, revision and source.',
+        'At search time SQL compares the question with the latest verified revision of each lesson using cosine distance.',{lesson:hit.Lesson,dimensions:1024,first24:Preview});
+      panel('Stored lesson','export · v2',hit.Lesson.Source,'Verified · 1,024 dimensions');
+      panel('Search boundary','Only approved notes','The search checks the encoder, query scope and distance before suggesting tools.','Scope · '+hit.Lesson.QueryKey+' · Distance limit 0.65');
+      el('vectorStrip').replaceChildren();
+      const scale=35/Math.max(0.00001,...Preview.map(Math.abs));
+      Preview.forEach(value=>{
+        const bar=document.createElement('i');
+        bar.className=value<0?'neg':'pos';
+        bar.style.height=Math.abs(value)*scale+'px';
+        bar.style.top=(-value*scale/2)+'px';
+        el('vectorStrip').append(bar);
+      });
+      break;
+    case 4:
+      describe('Recall · Different wording',r.Question,'The question changed. The job and Saturday’s evidence stayed the same.',
+        'A match suggests what to check. The measurements decide whether the lesson applies.',r);
+      panel('Vector match','export · v'+other.Lesson.Revision,other.Lesson.Finding,distance(other)+' · Lower is closer');
+      panel('Five checks', 'The filter explains the delay',r.Finding,checks(r));
+      break;
+    case 5:
+      describe('Counterexample · Today','Same question, different cause',c.Question,
+        'Investigate why SPID 142 holds the lock. Saturday’s replay does not apply to an export that is still running.',c);
+      panel('Prior explanation ruled out','The histogram is current',c.Evidence.schedule,c.Evidence.plan);
+      panel('Direct evidence','18 minutes blocked',c.Evidence.blocking,'SPID 142 → SPID 88 · Final runtime unknown');
+      break;
+    case 6:
+      describe('Before & after · Same Saturday run','What did the investigation learn?',a.Question+' Both versions see the same 84-minute export.',
+        'The reviewed lesson added three checks. Today the plan and histogram rule out the old explanation. The blocking chain identifies the wait.',{before:a,after:b,rephrased:r,challenge:c});
+      panel('Before · export v1','Where it slowed down',a.Finding,'2 checks · '+checks(a));
+      panel('After · export v2','Why it slowed down',b.Finding,'5 checks · '+checks(b));
+      break;
+  }
+  updateLoopClock();
+  if(auto)playLoop();
+}
+el('loopStart').onclick=()=>startLesson(false);
+el('jumpCompare').onclick=()=>startLesson(true);
+el('loopBack').onclick=()=>{if(chapter>0)present(chapter-1);};
+el('loopNext').onclick=()=>{
+  if(chapter<6)return present(chapter+1);
+  closeLesson();
+  el(current).focus();el(current).scrollIntoView({block:'center'});
+};
+el('loopPause').onclick=()=>{
+  if(chapter===6)present(0,true);
+  else if(running!==null)pauseLoop();
+  else playLoop();
+};
+el('loopDetails').ontoggle=()=>{if(el('loopDetails').open)pauseLoop();};
+el('loopClose').onclick=()=>{closeLesson();el('loopStart').focus();};
 mode();
 

@@ -13,6 +13,22 @@ This C# lab turns reviewed troubleshooting notes into local embeddings, stores t
 
 ## Try it over coffee
 
+[Play the learning loop](https://mfuller333.github.io/SaturdayExport/#learning) in your browser or open **Start.cmd** in the Windows download. Select **Play learning loop** for a 60-second walkthrough. Select **Before & after** to jump straight to the comparison. Each stage has a pause button and an expandable evidence record.
+
+| Stage | What to look for |
+|---|---|
+| Investigate | Revision 1 locates the 30-minute delay with run history and blocking checks. It cannot explain why the filter slowed down. |
+| Discover | The load finished after statistics maintenance. The plan estimated 800 rows and processed 1.8 million. In a test copy the filter fell from 42 minutes to 12 after a statistics refresh and recompile. The two changes were tested together. |
+| Review | A reviewed correction adds three diagnostic checks. The unverified network guess stays out of search. |
+| Embed | Inspect 24 coordinates from the verified 1,024-dimensional vector. |
+| Recall | A differently worded question finds revision 2. Look for the lesson ID, revision and measured cosine distance. |
+| Challenge | Today’s histogram covers the load. SPID 142 is blocking SPID 88. The old replay is excluded. |
+| Compare | Both columns use the same Saturday question and measurements. Only the approved knowledge changes. The investigation goes from two checks to five. |
+
+The website replays a completed human review. It does not save visitor inputs or change model weights. In **Local SQL + embeddings** mode, [LearningReplay.cs](LearningReplay.cs) embeds two fixed questions, compares verified revisions in SQL and reads a sample of the stored vector. Run Setup.cmd and approve the included example first. A fresh search can produce a slightly different distance. A smaller distance means a closer text match, not a better diagnosis.
+
+### Explore each case separately
+
 1. [Open the demo](https://mfuller333.github.io/SaturdayExport/). Choose Saturday and pick a suspected cause.
 2. Select **Investigate**. The browser plays through the case in 48 seconds and stops at the answer. Pause, resume, replay or skip to the answer anytime. Opening code or switching tabs pauses playback. Follow vector search, verified memory, simulated tools, reasoning and the final answer. Expand the code at each step. At the end, open **Inspect agent JSON** to see the exact question, memory, revision, evidence and uncertainty.
 3. Select **Today**. Look at who is waiting on whom. Would you still update statistics?
@@ -32,7 +48,7 @@ The replay is synthetic, including the test-copy result. The numerical distance 
 
 | Mode | What runs | Requirements |
 |---|---|---|
-| GitHub Pages | Two recorded packets and interactive hypotheses | Browser |
+| GitHub Pages | Recorded learning loop, before/after comparison and two interactive cases | Browser |
 | Download, recorded mode | Loopback website, recorded recall and C# evidence checks | Windows x64, extracted ZIP |
 | Live retrieval | New embeddings and SQL cosine search for your wording | Local SQL Server 2025 and Ollama |
 | Local answer | Local chat model interprets the packet | Optional chat model |
@@ -205,7 +221,7 @@ dotnet run -c Release -- check
 .\Test-Release.ps1 -Live -Native -Generate
 ```
 
-Omit -Native without CUDA and -Generate without the chat model. The archive test extracts a fresh folder under bin and starts a temporary loopback site. The source check compares paraphrases and revisions and rejects an unrelated scope. [Pages.ps1](Pages.ps1) rebuilds the static demo using the training database. Review every exported field before publishing.
+Omit -Native without CUDA and -Generate without the chat model. The archive test extracts a fresh folder under bin and starts a temporary loopback site. The source check compares paraphrases and revisions and rejects an unrelated scope. [Pages.ps1](Pages.ps1) rebuilds the static demo and example.json from [learning.json](learning.json). To refresh the recording, run `dotnet run -c Release -- loop` after the lab review. Inspect the output for the two synthetic revisions and the 24 sample coordinates before replacing learning.json with the JSON output. Run Pages.ps1 and node Test-Replay.mjs. Review every exported field before publishing.
 
 ## Troubleshooting and limits
 

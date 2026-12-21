@@ -52,7 +52,7 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
     public async Task<List<Hit>> Recall(string question, string queryKey) =>
         await RecallVector(await models.Embed(question), queryKey);
 
-    public async Task<List<Hit>> RecallVector(string questionVector, string queryKey)
+    public async Task<List<Hit>> RecallVector(string questionVector, string queryKey, int? throughRevision = null)
     {
         await using var cmd = db.CreateCommand();
         cmd.CommandText = """
@@ -60,12 +60,13 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
             WITH approved AS (
                 SELECT Payload, Embedding, Encoder,
                        ROW_NUMBER() OVER(PARTITION BY Id ORDER BY Revision DESC) AS rn
-                FROM dbo.Lesson WHERE Verified=1
+                FROM dbo.Lesson WHERE Verified=1 AND Revision<=@through
             )
             SELECT TOP (8) Payload, VECTOR_DISTANCE('cosine',Embedding,@q) AS Distance
             FROM approved WHERE rn=1 AND Encoder=@encoder
             ORDER BY Distance, Payload;
             """;
+        cmd.Parameters.Add("@through", System.Data.SqlDbType.Int).Value = throughRevision ?? int.MaxValue;
         cmd.Parameters.AddWithValue("@query", questionVector);
         cmd.Parameters.AddWithValue("@encoder", LocalModels.Encoder);
         await using var rows = await cmd.ExecuteReaderAsync();

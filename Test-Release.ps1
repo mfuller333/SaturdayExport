@@ -22,6 +22,13 @@ try {
     }
     foreach($mode in @($false,$true)){
         if($mode -and !$Live){continue}
+        $loop=if($mode){Invoke-RestMethod "$base/learning" -Method Post -TimeoutSec 180}else{Invoke-RestMethod "$base/learning.json"}
+        if($loop.Before.Memories[0].Lesson.Revision -ne 1 -or $loop.Before.Evidence.plan -or
+           $loop.After.Memories[0].Lesson.Revision -ne 2 -or !$loop.After.Evidence.replay -or
+           $loop.Rephrased.Question -eq $loop.After.Question -or $loop.Rephrased.Memories[0].Lesson.Revision -ne 2 -or
+           $loop.Before.Evidence.timings -ne $loop.After.Evidence.timings -or $loop.Preview.Count -ne 24 -or
+           $loop.Challenge.Evidence.replay -or $loop.Challenge.Finding -notmatch '142'){throw 'Learning comparison failed'}
+        "PASS learning live=$mode"
         foreach($run in 'saturday','today'){
             $body=@{question='Why is the morning file taking so long?';run=$run;live=$mode;generate=($Generate.IsPresent -and $mode)}|ConvertTo-Json
             $response=Invoke-RestMethod "$base/investigate" -Method Post -Body $body -ContentType application/json

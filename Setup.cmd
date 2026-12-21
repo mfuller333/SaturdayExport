@@ -30,7 +30,7 @@ SaturdayExport.exe init
 if errorlevel 1 goto fail
 echo Review the synthetic correction before indexing.
 echo A late load missed statistics maintenance. The original plan took 42
-echo minutes on replay. Refreshing date statistics brought it back to 12.
+echo minutes on replay. Refreshing date statistics and recompiling brought it back to 12.
 if /i "%~1"=="--existing" goto review
 choice /m "Index this reviewed training example"
 if errorlevel 2 goto save

@@ -25,6 +25,23 @@ static class Site
         app.MapGet("/morning.png",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"morning.png"),"image/png"));
         app.MapGet("/site.js",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"site.js"),"text/javascript"));
         var gate=new SemaphoreSlim(1,1);
+        app.MapGet("/learning.json",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"learning.json"),"application/json"));
+        app.MapPost("/learning",async ()=>{
+            if(!await gate.WaitAsync(0)) return Results.StatusCode(429);
+            try
+            {
+                var models=new LocalModels();
+                await using var db=await MemoryStore.Open(false);
+                var replay=await LearningReplay.Read(new MemoryStore(db,models),models);
+                return Results.Json(replay,new JsonSerializerOptions());
+            }
+            catch(Exception ex)
+            {
+                Console.Error.WriteLine(ex.GetType().Name);
+                return Results.Problem("Check setup and the approved example revisions.",statusCode:503);
+            }
+            finally { gate.Release(); }
+        });
         app.MapPost("/investigate",async (Request req)=>{
             if(req.Run is not ("saturday" or "today") || string.IsNullOrWhiteSpace(req.Question)
                 || req.Question.Length>400 || (!req.Live && (req.Generate || req.Question!=Investigation.Question)))
