@@ -4,7 +4,7 @@ Set-Location $PSScriptRoot
 $target='bin/release-kit'
 dotnet publish SaturdayExport.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $target
 if ($LASTEXITCODE) {throw 'Publish failed'}
-$files='SaturdayExport.exe','Start.cmd','Setup.cmd','README.md','INTEGRATIONS.md','morning.png','index.html','site.js','example.json','learning.json'
+$files='SaturdayExport.exe','Start.cmd','Setup.cmd','README.md','INTEGRATIONS.md','morning.png','index.html','walkthrough.html','site.js','example.json','learning.json'
 foreach($name in $files | Select-Object -Skip 1){Copy-Item -LiteralPath $name -Destination $target -Force}
 foreach($native in 'ExportCpu.dll','ExportGpu.dll'){
     if(Test-Path "bin/native/$native"){Copy-Item "bin/native/$native" $target -Force; $files+=$native}

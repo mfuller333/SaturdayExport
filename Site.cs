@@ -22,6 +22,7 @@ static class Site
             await next(ctx);
         });
         app.MapGet("/",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"index.html"),"text/html"));
+        app.MapGet("/walkthrough.html",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"walkthrough.html"),"text/html"));
         app.MapGet("/morning.png",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"morning.png"),"image/png"));
         app.MapGet("/site.js",()=>Results.File(Path.Combine(AppContext.BaseDirectory,"site.js"),"text/javascript"));
         var gate=new SemaphoreSlim(1,1);

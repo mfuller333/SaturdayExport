@@ -311,6 +311,7 @@ function present(i,auto=false){
   el('loopCards').replaceChildren();
   el('loopDetails').open=false;
   el('dimensions').hidden=i!==3;
+  el('coordinateList').open=false;
   el('loopLabel').textContent=liveMode()?'Local vector search · Synthetic review':'Recorded vector search · Synthetic review';
   el('loopCount').textContent='Stage '+(i+1)+' of 7';
   el('loopBack').disabled=i===0;
@@ -351,8 +352,17 @@ function present(i,auto=false){
       panel('Stored lesson','export · v2',hit.Lesson.Source,'Verified · 1,024 dimensions');
       panel('Search boundary','Only approved notes','The search checks the encoder, query scope and distance before suggesting tools.','Scope · '+hit.Lesson.QueryKey+' · Distance limit 0.65');
       el('vectorStrip').replaceChildren();
+      el('coordinateValues').replaceChildren();
+      const positives=Preview.filter(value=>value>0).length;
+      const negatives=Preview.filter(value=>value<0).length;
+      const zeros=Preview.length-positives-negatives;
+      el('vectorCaption').textContent='First 24 of 1,024 values. '+positives+' positive above the line, '+
+        negatives+' negative below'+(zeros?', '+zeros+' zero on the line':'')+'.';
       const scale=35/Math.max(0.00001,...Preview.map(Math.abs));
       Preview.forEach(value=>{
+        const number=document.createElement('li');
+        number.textContent=(value>0?'+':'')+String(value);
+        el('coordinateValues').append(number);
         const bar=document.createElement('i');
         bar.className=value<0?'neg':'pos';
         bar.style.height=Math.abs(value)*scale+'px';
@@ -395,6 +405,12 @@ el('loopPause').onclick=()=>{
   else if(running!==null)pauseLoop();
   else playLoop();
 };
-el('loopDetails').ontoggle=()=>{if(el('loopDetails').open)pauseLoop();};
+for(const id of ['loopDetails','coordinateList','textGuide']){
+  el(id).ontoggle=()=>{if(el(id).open){pauseLoop();pause();}};
+}
 el('loopClose').onclick=()=>{closeLesson();el('loopStart').focus();};
 mode();
+// Keep the written case and links usable until the entire player has initialized.
+el('textGuide').open=false;
+el('sourceSlot').hidden=el('source').disabled;
+el('interactiveCases').hidden=el('interactiveLoop').hidden=false;

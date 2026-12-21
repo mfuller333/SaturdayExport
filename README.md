@@ -13,6 +13,8 @@ This C# lab turns reviewed troubleshooting notes into local embeddings, stores t
 
 ## Try it over coffee
 
+**No installation required.** [Open the browser demo](https://mfuller333.github.io/SaturdayExport/) or [read the full walkthrough and evidence without JavaScript](https://mfuller333.github.io/SaturdayExport/walkthrough.html). The written page includes the runtime table, SQL search, 24 signed vector coordinates and all four recorded evidence packets. It also works in the Windows download. Live SQL searches and native comparisons are optional.
+
 [Play the learning loop](https://mfuller333.github.io/SaturdayExport/#learning) in your browser or open **Start.cmd** in the Windows download. Select **Play learning loop** for a 60-second walkthrough. Select **Before & after** to jump straight to the comparison. Each stage has a pause button and an expandable evidence record.
 
 | Stage | What to look for |
@@ -221,7 +223,7 @@ dotnet run -c Release -- check
 .\Test-Release.ps1 -Live -Native -Generate
 ```
 
-Omit -Native without CUDA and -Generate without the chat model. The archive test extracts a fresh folder under bin and starts a temporary loopback site. The source check compares paraphrases and revisions and rejects an unrelated scope. [Pages.ps1](Pages.ps1) rebuilds the static demo and example.json from [learning.json](learning.json). To refresh the recording, run `dotnet run -c Release -- loop` after the lab review. Inspect the output for the two synthetic revisions and the 24 sample coordinates before replacing learning.json with the JSON output. Run Pages.ps1 and node Test-Replay.mjs. Review every exported field before publishing.
+Omit -Native without CUDA and -Generate without the chat model. The archive test extracts a fresh folder under bin and starts a temporary loopback site. The source check compares paraphrases and revisions and rejects an unrelated scope. [Pages.ps1](Pages.ps1) rebuilds the static demo, the written walkthrough and example.json from [learning.json](learning.json). To refresh the recording, run `dotnet run -c Release -- loop` after the lab review. Inspect the output for the two synthetic revisions and the 24 sample coordinates before replacing learning.json with the JSON output. Run Pages.ps1 and node Test-Replay.mjs. Review every exported field before publishing.
 
 ## Troubleshooting and limits
 

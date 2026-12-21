@@ -20,6 +20,12 @@ try {
     foreach($asset in 'morning.png','site.js'){
         if((Invoke-WebRequest "$base/$asset").RawContentLength -lt 1000){throw 'Missing asset'}
     }
+    $reading=(Invoke-WebRequest "$base/walkthrough.html").Content
+    if($reading -match '<script' -or $reading -notmatch 'SPID 142' -or $reading -notmatch '2,250' -or
+       ($reading -split 'Inspect agent JSON').Count -ne 5 -or $page.Content -notmatch 'No installation required'){
+        throw 'Missing written walkthrough or recorded evidence'
+    }
+    'PASS written walkthrough and homepage'
     foreach($mode in @($false,$true)){
         if($mode -and !$Live){continue}
         $loop=if($mode){Invoke-RestMethod "$base/learning" -Method Post -TimeoutSec 180}else{Invoke-RestMethod "$base/learning.json"}
