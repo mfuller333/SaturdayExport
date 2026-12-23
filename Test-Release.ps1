@@ -16,7 +16,7 @@ try {
         if($proc.HasExited){throw 'Site exited early'}
         try{$page=Invoke-WebRequest $base -TimeoutSec 3;break}catch{Start-Sleep -Seconds 1}
     }
-    if(!$page -or $page.Content -notmatch 'Ginger cat'){throw 'Site did not open'}
+    if(!$page -or $page.Content -notmatch 'id="headline-lab"' -or $page.Content -notmatch 'id="saveRun"'){throw 'Site did not open'}
     foreach($asset in 'morning.png','site.js'){
         if((Invoke-WebRequest "$base/$asset").RawContentLength -lt 1000){throw 'Missing asset'}
     }

@@ -43,7 +43,7 @@ async function investigate(run){
       body:JSON.stringify({run,question:el('question').value,live,generate:live&&el('generate').checked,
         save:live&&el('saveRun').checked})});
     if(seq!==sequence)return;
-    if(!res.ok)throw Error(res.status===429?'A local request is still running. Try again shortly.':'Check Setup.cmd and local models, or switch to Recorded vector demo.');
+    if(!res.ok)throw Error(res.status===429?'A local request is still running. Try again shortly.':'Check SQL Server 2025, the lab database and Ollama. See Build your own lab below.');
     const {packet:p,answer,runId}=await res.json();
     savedId=runId;
     if(savedId)el('saveRun').checked=false;
@@ -250,7 +250,7 @@ function closeLesson(){
 }
 async function loadLesson(live){
   const response=await fetch(live?'/learning':'/learning.json',{method:live?'POST':'GET'});
-  if(!response.ok)throw Error(response.status===429?'The lab is busy. Try again shortly.':'Run Setup.cmd and review the lesson, or select the recorded demo.');
+  if(!response.ok)throw Error(response.status===429?'The lab is busy. Try again shortly.':'Check SQL Server 2025 and Ollama. Run init and review for the sample before playing the live loop.');
   return response.json();
 }
 async function startLesson(compare){

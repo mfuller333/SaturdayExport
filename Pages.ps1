@@ -72,7 +72,7 @@ ORDER BY Distance, Payload;</code></pre>
 <h2>Recorded evidence</h2>
 <p>These synthetic investigation packets include the question, reviewed memory, tool results, conclusion and remaining uncertainty. Expand any packet to read its full contents.</p>
 $($records -join [Environment]::NewLine)
-<footer class="split"><a href="./#learning">Play the learning loop</a><a href="./#lab">Build your own lab</a><a href="https://github.com/mfuller333/SaturdayExport/releases/latest">Windows download</a></footer>
+<footer class="split"><a href="./#learning">Play the learning loop</a><a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#pick-your-saturday">Run the SQL Server 2025 lab</a><a href="https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip">Download current source ZIP</a></footer>
 </main></body></html>
 "@
 $reading | Set-Content walkthrough.html -Encoding utf8NoBOM

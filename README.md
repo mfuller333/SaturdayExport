@@ -3,13 +3,15 @@
 [Local test results](#local-test-results) · [Run the tests](#build-and-test-from-source) · [Report a problem or propose a lesson](https://github.com/mfuller333/SaturdayExport/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
 
 
-[Play the interactive case](https://mfuller333.github.io/SaturdayExport/) · [Download for Windows x64](https://github.com/mfuller333/SaturdayExport/releases/latest/download/SaturdayExport-win-x64.zip) · [Releases and checksums](https://github.com/mfuller333/SaturdayExport/releases) · [Jira and PagerDuty](INTEGRATIONS.md)
+[Play the interactive case](https://mfuller333.github.io/SaturdayExport/) · [Run the SQL Server 2025 lab](#pick-your-saturday) · [Download the current source ZIP](https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip) · [Jira and PagerDuty](INTEGRATIONS.md)
 
 ![A morning desk with coffee and a laptop showing an export chart](morning.png)
 
 The 5 a.m. export succeeded. It still cost us half an hour. Can a system learn how to investigate that delay without blaming the same cause every Saturday?
 
 This C# lab turns reviewed troubleshooting notes into local embeddings, stores them in SQL Server 2025, and feeds a short evidence packet to an agent. It uses invented examples. No production access, ticket system or cloud account is required.
+
+In [Part II](https://mfuller333.github.io/SaturdayExportII/), I ask session 142 for its side of the story. It puts me on hold.
 
 ## Pick your Saturday
 
@@ -25,7 +27,7 @@ Open the job log to see the assertions. The job has a 15-minute timeout and uses
 
 Use a dedicated [SQL Server 2025 Developer Edition](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) instance for free development and testing, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Ollama](https://ollama.com/download). Start Ollama locally. The lab sends embedding requests to 127.0.0.1 on port 11434. Use synthetic questions only. You do not need a chat model or a GPU.
 
-Build from the current source for saved investigations. The previously released Windows 1.3.1 ZIP predates this feature. From an extracted source folder on Windows, use PowerShell with a local instance named SQL2025. Substitute DEFAULT or SQLEXPRESS if appropriate. The first setup requires permission to create the dedicated SaturdayExportLab database. Never use an unrelated database of that name.
+[Download the source from main](https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip), extract it and open PowerShell in the folder containing `SaturdayExport.csproj`. The commands below use Windows authentication and a local instance named SQL2025. Substitute DEFAULT or SQLEXPRESS if appropriate. The first setup requires permission to create the dedicated SaturdayExportLab database. Never use an unrelated database of that name.
 
 ~~~powershell
 $env:EXPORT_INSTANCE = 'SQL2025'
@@ -54,9 +56,9 @@ Use `packet` to inspect a case without saving it. The recorded browser demo neve
 
 ## Try it over coffee
 
-**No installation required.** [Open the browser demo](https://mfuller333.github.io/SaturdayExport/) or [read the full walkthrough and evidence without JavaScript](https://mfuller333.github.io/SaturdayExport/walkthrough.html). The written page includes the runtime table, SQL search, 24 signed vector coordinates and all four recorded evidence packets. It also works in the Windows download. Live SQL searches and native comparisons are optional.
+**No installation required.** [Open the browser demo](https://mfuller333.github.io/SaturdayExport/) or [read the full walkthrough and evidence without JavaScript](https://mfuller333.github.io/SaturdayExport/walkthrough.html). The written page includes the runtime table, SQL search, 24 signed vector coordinates and all four recorded evidence packets. For fresh searches, [run the SQL lab](#pick-your-saturday).
 
-[Play the learning loop](https://mfuller333.github.io/SaturdayExport/#learning) in your browser or open **Start.cmd** in the Windows download. Select **Play learning loop** for a 60-second walkthrough. Select **Before & after** to jump straight to the comparison. Each stage has a pause button and an expandable evidence record.
+[Play the learning loop](https://mfuller333.github.io/SaturdayExport/#learning) in your browser. Select **Play learning loop** for a 60-second walkthrough. Select **Before & after** to jump straight to the comparison. Each stage has a pause button and an expandable evidence record.
 
 | Stage | What to look for |
 |---|---|
@@ -68,7 +70,7 @@ Use `packet` to inspect a case without saving it. The recorded browser demo neve
 | Challenge | Today’s histogram covers the load. SPID 142 is blocking SPID 88. The old replay is excluded. |
 | Compare | Both columns use the same Saturday question and measurements. Only the approved knowledge changes. The investigation goes from two checks to five. |
 
-The website replays a completed human review. It does not save visitor inputs or change model weights. In **Local SQL + embeddings** mode, [LearningReplay.cs](LearningReplay.cs) embeds two fixed questions, compares verified revisions in SQL and reads a sample of the stored vector. Run Setup.cmd and approve the included example first. A fresh search can produce a slightly different distance. A smaller distance means a closer text match, not a better diagnosis.
+The website replays a completed human review. It does not save visitor inputs or change model weights. In **Local SQL + embeddings** mode, [LearningReplay.cs](LearningReplay.cs) embeds two fixed questions, compares verified revisions in SQL and reads a sample of the stored vector. Follow [the local setup and review steps](#keep-the-evidence-on-your-own-computer) first. A fresh search can produce a slightly different distance. A smaller distance means a closer text match, not a better diagnosis.
 
 ### Explore each case separately
 
@@ -92,8 +94,9 @@ The replay is synthetic, including the test-copy result. The numerical distance 
 | Mode | What runs | Requirements |
 |---|---|---|
 | GitHub Pages | Recorded learning loop, before/after comparison and two interactive cases | Browser |
-| Download, recorded mode | Loopback website, recorded recall and C# evidence checks | Windows x64, extracted ZIP |
-| Live retrieval | New embeddings and SQL cosine search for your wording | Local SQL Server 2025 and Ollama |
+| Local replay | Loopback website, recorded recall and C# evidence checks | Current source and .NET 10 SDK |
+| GitHub Actions | Disposable SQL Server 2025, local embeddings and automated checks | Actions enabled on your copy |
+| Live retrieval | New embeddings, SQL cosine search and optional saved reports | Windows, .NET 10 SDK, local SQL Server 2025 and Ollama |
 | Local answer | Local chat model interprets the packet | Optional chat model |
 | External answer | Explicit CLI preview and approved HTTPS request | Compatible chat endpoint and key |
 | Native comparison | C# calls C++ and optionally CUDA to compare scores | Live retrieval, optional compatible GPU |
@@ -125,47 +128,23 @@ Find DemoSession in session_id. Inspect sql_text, wait_info and blocking_session
 
 ## Download and run
 
-1. Download the **SaturdayExport-win-x64.zip** release asset, separate from the GitHub source archive. Download its SHA-256 file too. Verify it in PowerShell before extracting.
-2. Extract the whole folder to a writable directory. Keep the executable, image, scripts and JSON together.
-3. Double-click **Start.cmd**. Open [the local site](http://127.0.0.1:5278/) if the browser does not launch. Press Ctrl+C in the console to stop. The .NET runtime is included. The build is unsigned.
+[Choose a SQL Server 2025 lab](#pick-your-saturday) to run on GitHub or on your own machine. GitHub runs the automated checks. To try your own synthetic question in the browser, finish the local setup and review above, then start the site from the same PowerShell window.
 
-```powershell
-$zip = 'SaturdayExport-win-x64.zip'
-if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) {
-    throw 'Checksum mismatch'
-}
-Expand-Archive $zip -DestinationPath .\SaturdayExport
-```
+~~~powershell
+dotnet $lab site
+~~~
 
-### Set up the Windows release for live SQL retrieval
+Open [the local site](http://127.0.0.1:5278/) if it doesn’t open automatically. Choose **Local SQL + embeddings** at the top. Select **Today**, enter “Why did the weekend extract finish late?” and check **Save this question and report in SQL Server**. Select **Investigate** and note the report number. The recorded demo never saves a report.
 
-[Download Ollama](https://ollama.com/download/windows) · [Embedding model](https://ollama.com/library/qwen3-embedding:0.6b) · [Optional chat model](https://ollama.com/library/qwen3:8b)
+Press Ctrl+C to stop the site. Run `dotnet $lab history`, then `dotnet $lab show 4` with your own report number. To try the same questions without saving anything, use the following commands.
 
-Use an isolated Windows development machine. You need permission to create a database and tables. Use Windows authentication. The lab uses a local instance and optional transport encryption. Keep this configuration local. Reserve the name **SaturdayExportLab** for this sample. If another database already has that name, stop and use a separate instance.
+~~~powershell
+dotnet $lab packet saturday "Why did the weekend extract finish late?"
+dotnet $lab packet today
+dotnet $lab preview today
+~~~
 
-1. Close the site and open **Setup.cmd**. If you need SQL, select 4 for the interactive SQL Server 2025 Express installer. Complete the local Basic install, then reopen Setup.cmd. [Manual SQL downloads](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) are an alternative if WinGet is unavailable.
-2. Select the SQL Server 2025 instance. Choose 1 for SQL2025, 2 for SQLEXPRESS, or 3 for the default instance. Setup offers to install Ollama if it is missing. Start [Ollama for Windows](https://ollama.com/download/windows), then reopen setup if prompted.
-3. Approve the embedding model download. The lab creates SaturdayExportLab and dbo.Lesson, seeds the first revision and an unrelated example, and saves a draft without embedding it. Review the proposed correction. Accept it to add revision 2 and run the recall checks. Existing approved records are preserved.
-4. Run **Start.cmd** again, select **Local SQL + embeddings** and try “Why did the weekend extract finish late?” The instance choice is stored as plain text in instance.txt. The CLI uses EXPORT_INSTANCE instead.
-5. For generated answers run `ollama pull qwen3:8b`, then check **Local model answer**. The local model service listens on 127.0.0.1 port 11434. Model downloads are separate and can be large.
-
-### Manual setup and CLI
-
-Run from the extracted folder in PowerShell. Set EXPORT_INSTANCE in each new terminal if using SQLEXPRESS or DEFAULT. SQL2025 is the default choice. The review command explicitly accepts the included synthetic correction.
-
-```powershell
-$env:EXPORT_INSTANCE = 'SQLEXPRESS'
-ollama pull qwen3-embedding:0.6b
-.\SaturdayExport.exe init
-.\SaturdayExport.exe packet saturday
-.\SaturdayExport.exe review
-.\SaturdayExport.exe check
-.\SaturdayExport.exe packet saturday "Why did the weekend extract finish late?"
-.\SaturdayExport.exe packet today
-.\SaturdayExport.exe preview today
-ollama pull qwen3:8b
-.\SaturdayExport.exe ask today
-```
+For an optional local explanation, run `ollama pull qwen3:8b` and then `dotnet $lab ask today`, or restart the site and check **Local model answer**. The [embedding model](https://ollama.com/library/qwen3-embedding:0.6b) handles retrieval on its own.
 
 ## How the agent learns
 
@@ -214,7 +193,7 @@ $env:EXPORT_CHAT_URL = 'https://your-approved-host.example/v1/chat/completions'
 $env:EXPORT_CHAT_MODEL = 'your-model-id'
 $env:EXPORT_CHAT_KEY = Read-Host 'Temporary API key' -MaskInput
 try {
-    .\SaturdayExport.exe external today
+    dotnet bin/Release/net10.0/SaturdayExport.dll external today
 } finally {
     Remove-Item Env:EXPORT_CHAT_KEY
 }
@@ -233,19 +212,17 @@ The lab learns by updating its case history. When a DBA verifies a finding, the 
 Run these after setting up live retrieval. The main example works without a GPU.
 
 ```powershell
-.\SaturdayExport.exe cpu
-.\SaturdayExport.exe gpu
+dotnet bin/Release/net10.0/SaturdayExport.dll cpu
+dotnet bin/Release/net10.0/SaturdayExport.dll gpu
 ```
 
 [NativeCompare.cs](NativeCompare.cs) reads the matched verified vector from SQL Server and uses P/Invoke to pass it and the same question vector SQL scored to [C++](native/cosine.cpp) and [CUDA](native/cosine.cu). Both compute 1 − dot(x,y) / (‖x‖ × ‖y‖). The GPU uses one 256-thread block with a shared-memory reduction. The check fails if absolute error against SQL exceeds 0.00001. This compares a single score for correctness. It does not accelerate SQL or control how Ollama runs inference.
 
-The Windows ZIP includes the native sources and build script in native, plus the C# comparison and store code in examples. Run the gpu command after Setup.cmd to print the stored revision and compare the scores. CUDA computes cosine distance without changing any model weights.
-
-The optional GPU binary targets the build machine's compute capability 8.9. For a different GPU, use the source, Visual Studio 2022 x64 C++ tools and a compatible CUDA Toolkit. Run `native\Build.cmd` on your machine to compile for its GPU or `native\Build.cmd cpu` for C++ alone. Copy the DLLs from bin/native beside the executable. The model server handles its own GPU selection.
+For the native checks, first install the Visual Studio 2022 x64 C++ tools. Run `native\Build.cmd cpu` for C++ alone, or install a compatible CUDA Toolkit and run `native\Build.cmd` for your GPU. Copy the DLLs from `bin/native` to `bin/Release/net10.0` before running the comparison. The model server handles its own GPU selection.
 
 ## Local test results
 
-I tested [v1.3.1](https://github.com/mfuller333/SaturdayExport/tree/v1.3.1) on Windows x64 using synthetic data. The most important check was whether the lab could **remember the right lesson and still change its diagnosis**. On Saturday, revision 2 expanded the investigation from two checks to five. In the Today case, the same lesson came back, but the evidence pointed to SPID 142 blocking SPID 88. The lab left Saturday’s replay out of today’s answer.
+For the current SQL lab, [run the GitHub checks](#use-a-github-vm-for-one-investigation). The results below are from my earlier Windows x64 tests with synthetic data, before I added saved investigation reports. The most important check was whether the lab could **remember the right lesson and still change its diagnosis**. On Saturday, revision 2 expanded the investigation from two checks to five. In the Today case, the same lesson came back, but the evidence pointed to SPID 142 blocking SPID 88. The lab left Saturday’s replay out of today’s answer.
 
 | Check | Result | What I verified |
 |---|---|---|
@@ -265,7 +242,7 @@ For one 1,024-dimensional vector pair, SQL Server returned a cosine distance of 
 I used Node.js 24. Run these commands from a terminal with Git installed. The replay uses built-in modules and needs no database, model or GPU. Expect six `PASS` lines.
 
 ```powershell
-git clone --branch v1.3.1 https://github.com/mfuller333/SaturdayExport.git
+git clone --branch main https://github.com/mfuller333/SaturdayExport.git
 Set-Location SaturdayExport
 node --check docs/site.js
 node Test-Replay.mjs
@@ -288,7 +265,7 @@ dotnet build database/SaturdayExportLab.sqlproj -c Release
 
 ### 3. Check live retrieval and diagnostics
 
-Use an [isolated local SQL Server 2025 instance and embedding service](#install-the-optional-local-sql-backend). Reserve `SaturdayExportLab` for this sample. The commands below initialize the lab and explicitly approve the included synthetic correction. Set `EXPORT_INSTANCE` to `SQLEXPRESS` or `DEFAULT` instead if needed.
+Use an [isolated local SQL Server 2025 instance and embedding service](#keep-the-evidence-on-your-own-computer). Reserve `SaturdayExportLab` for this sample. The commands below initialize the lab and explicitly approve the included synthetic correction. Set `EXPORT_INSTANCE` to `SQLEXPRESS` or `DEFAULT` instead if needed.
 
 ```powershell
 $env:EXPORT_INSTANCE = 'SQL2025'
@@ -328,7 +305,7 @@ For local answers alone, pull the chat model and run `.\Test-Release.ps1 -Live -
 
 ## Troubleshooting and limits
 
-* **No database connection** — Check the SQL service and instance selection. Verify major version 17 or later. A fresh lab needs CREATE DATABASE permission. Do not point this project at company databases.
+* **No database connection** — Check the SQL service and instance selection. Verify SQL Server 2025 (major version 17). A fresh lab needs CREATE DATABASE permission. Do not point this project at company databases.
 * **No match** — Check that review ran, the local model is available and the question concerns the export. A fresh draft stays unindexed. Rerunning init does not undo review.
 * **Model error** — Run `ollama list`. Check the required tags and available memory. Use packet mode if chat is unavailable. Changing model or dimensions requires re-embedding the corpus and updating the schema and tests.
 * **Site fails to start** — Close a previous copy on port 5278. Extract all files before running. Do not bypass local security policy for unsigned binaries.
@@ -338,15 +315,15 @@ For local answers alone, pull the chat model and run `.\Test-Release.ps1 -Live -
 
 ## SQL database project and DACPAC
 
-The [SQL project](database/SaturdayExportLab.sqlproj) builds a schema-only package for SQL Server 2025. The [table definition](database/Lesson.sql) contains the 1,024-dimensional embedding and review metadata. Use the release DACPAC as an alternative to creating the schema in the app. It contains no user data, SQL Agent jobs or model weights.
+The [SQL project](database/SaturdayExportLab.sqlproj) builds a schema-only package for SQL Server 2025. The [table definition](database/Lesson.sql) contains the 1,024-dimensional embedding and review metadata. The [history table](database/InvestigationLog.sql) stores each requested report with its run ID. Build the DACPAC from main as an alternative to creating the schema in the app. It contains no user data, SQL Agent jobs or model weights.
 
-Build it with the .NET SDK using the command below or get the file from [release assets](https://github.com/mfuller333/SaturdayExport/releases/latest).
+From the current source folder, use the .NET SDK to build the package.
 
 ~~~powershell
 dotnet build database/SaturdayExportLab.sqlproj -c Release
 ~~~
 
-In SQL Server Management Studio connect to a local development instance of SQL Server 2025. Under Databases, choose Deploy Data-tier Application and select SaturdayExportLab.dacpac. Use a new database named SaturdayExportLab. Review the deployment summary before accepting. Skip this step if you already initialized that database with the app. Then use Setup.cmd or the init and review commands to populate it.
+In SQL Server Management Studio connect to a local development instance of SQL Server 2025. Under Databases, choose Deploy Data-tier Application and select SaturdayExportLab.dacpac. Use a new database named SaturdayExportLab. Review the deployment summary before accepting. Skip this step if you already initialized that database with the app. Then follow [the init and review steps](#keep-the-evidence-on-your-own-computer) to populate it.
 
 ## Issue intake and agent review
 
@@ -356,10 +333,10 @@ In SQL Server Management Studio connect to a local development instance of SQL S
 
 The Windows build includes a read-only MCP server. It runs on demand over standard input and output. No listener, service, task or stored credentials are required. Use an isolated SQL Server 2025 lab with synthetic data. The web replay never runs these tools.
 
-1. Run Setup.cmd and approve the sample lesson. For a source build run `dotnet build -c Release`, then run `dotnet bin/Release/net10.0/SaturdayExport.dll init`, followed by `review` and `check` in place of `init`. Use the same local instance for every step.
+1. From the source folder run `dotnet build -c Release`, then run `dotnet bin/Release/net10.0/SaturdayExport.dll init`, followed by `review` and `check` in place of `init`. Use the same local instance for every step.
 2. In SSMS select SaturdayExportLab. Confirm Query Store is collecting with `SELECT actual_state_desc FROM sys.database_query_store_options;`. Run a few lab queries so there is history to read. Empty history can mean no eligible plans were captured.
 3. For session collection, review the [official procedure](https://github.com/amachanic/sp_whoisactive/releases) and install it as dbo.sp_WhoIsActive in SaturdayExportLab. Setup does not download or replace this third-party code. The other tools work independently. Use a lab account with the required read permissions for the DMVs and Query Store, SELECT on dbo.Lesson and EXECUTE on the procedure. Server performance state permissions can expose other sessions. Keep this instance isolated.
-4. In VS Code with Copilot, open the source folder and create `.vscode/mcp.json` using the example below. For an extracted Windows kit use the full path to SaturdayExport.exe as command and just ["mcp"] as args. Choose SQL2025, SQLEXPRESS or DEFAULT for EXPORT_INSTANCE. Review and start the server in the [MCP client](https://code.visualstudio.com/docs/copilot/customization/mcp-servers). Leave tool approval on.
+4. In VS Code with Copilot, open the source folder and create `.vscode/mcp.json` using the example below. Choose SQL2025, SQLEXPRESS or DEFAULT for EXPORT_INSTANCE. Review and start the server in the [MCP client](https://code.visualstudio.com/docs/copilot/customization/mcp-servers). Leave tool approval on.
 
 ```json
 {

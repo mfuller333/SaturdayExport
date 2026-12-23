@@ -173,7 +173,7 @@ nav.reading a{color:white}
 <div class="links">
   <a href="https://sqlinsider.com/labs/">All labs</a>
   <a href="https://sqlinsider.com/2026/12/16/how-im-using-sql-server-2025-to-build-ai-that-learns-without-retraining-the-llm/">Read Part I</a>
-  <a href="https://github.com/mfuller333/SaturdayExport">Source code ↗</a>
+  <a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#pick-your-saturday">SQL Server 2025 lab ↗</a>
 </div>
 <div id="sourceSlot" hidden><select id="source" aria-label="Data source"><option value="demo">Recorded vector demo</option><option value="live">Local SQL + embeddings</option></select></div></nav></header>
 <main>
@@ -289,7 +289,7 @@ nav.reading a{color:white}
       <p>The usual hash join gave way to nested loops. Repeated key lookups can be cheap for 800 rows and expensive for 1.8 million. The filter took 42 minutes instead of 12. Refreshing statistics and recompiling together brought the replay back to 12 minutes.</p>
     </section>
     <section id="blockTrace" class="trace" hidden>
-      <small>TODAY · LIVE SCENARIO · SIMULATED LOCK CHAIN</small>
+      <small>TODAY · SIMULATED LOCK CHAIN</small>
       <h3>SPID 142 is blocking the export</h3>
       <div class="flow"><div class="hot"><small>DIRECT BLOCKER</small><strong>SPID 142</strong>Inspect its transaction</div><i>→</i><div><small>LOCK WAIT</small><strong>18 minutes</strong>Observed so far</div><i>→</i><div><small>BLOCKED EXPORT</small><strong>SPID 88</strong>Still running</div></div>
       <p id="baseline">The hash join matches the usual plan. Today’s statistics include the load. The wait belongs to this export.</p>
@@ -302,7 +302,7 @@ Host: lab-node · Login: demo-user · SQL: SELECT …</pre>
     <p>The local packet below is for inspection. Only the external CLI sends a cleaned packet after you type SEND. Public replay stays in the browser.</p>
     <a href="https://github.com/mfuller333/SaturdayExport/blob/main/Disclosure.cs">Inspect the C# filter ↗</a></details>
     <div id="cards"></div>
-    <details id="gpu"><summary>Compare SQL, C++ and CUDA</summary><p>The optional C# check reads the verified memory vector from SQL Server. C++ and CUDA each compare it with the same question vector that SQL scored. CUDA calculates similarity without retraining the language model. It compares both scores with SQL Server. This replay uses the recorded SQL score.</p><pre>./SaturdayExport.exe gpu</pre><a href="https://developer.nvidia.com/cuda-downloads">CUDA Toolkit</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">Programming guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cpp">C++ source</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cu">CUDA source</a></details>
+    <details id="gpu"><summary>Compare SQL, C++ and CUDA</summary><p>The optional C# check reads the verified memory vector from SQL Server. C++ and CUDA each compare it with the same question vector that SQL scored. CUDA calculates similarity without retraining the language model. It compares both scores with SQL Server. This replay uses the recorded SQL score.</p><p><a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#c-and-cuda">Build the native libraries first</a></p><pre>dotnet bin/Release/net10.0/SaturdayExport.dll gpu</pre><a href="https://developer.nvidia.com/cuda-downloads">CUDA Toolkit</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">Programming guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cpp">C++ source</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cu">CUDA source</a></details>
     <details id="code"><summary id="codeLabel">See the code</summary><pre id="snippet"></pre><a id="file" target="_blank" rel="noopener"></a></details>
     <div class="split controls"><button id="prev">← Back</button><button id="next" class="primary"></button></div>
   </div>
@@ -324,16 +324,16 @@ Host: lab-node · Login: demo-user · SQL: SELECT …</pre>
 <article><small>Still open</small><h2 id="unknown"></h2></article>
 <details><summary>How the agent gets context</summary><p>1. Embed the question locally.</p><p>2. Search approved revisions using SQL cosine distance and filter by query.</p><p>3. Run permitted checks against the selected sample.</p><p>4. Send the question, sources and evidence to the agent. Compare the two runs.</p></details>
 <details><summary>Inspect agent JSON</summary><pre id="packet"></pre></details>
-<details id="setup"><summary>Set up live retrieval</summary><p>Open the Windows download folder and run Setup.cmd. Start the site again with Start.cmd and choose Local SQL + embeddings. The optional answer needs qwen3:8b.</p></details>
-<a href="https://github.com/mfuller333/SaturdayExport#readme">Source and full guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/releases/latest">Windows download</a></aside></div></div><section id="lab"><small>Tools &amp; downloads</small><h2>Build your own lab</h2>
-<p>The browser demo runs without installing anything. The optional download runs on Windows x64. Use SQL Server 2025 and a local embedding model for live searches. The compiler and GPU tools are optional.</p>
+<details id="setup"><summary>Set up live retrieval</summary><p>Follow the <a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#keep-the-evidence-on-your-own-computer">local SQL Server 2025 setup and review</a>. Run <code>dotnet $lab site</code> in the same PowerShell window. In the local app choose Local SQL + embeddings. Check Save this question and report in SQL Server only when you want to keep the result.</p></details>
+<a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#pick-your-saturday">Choose a SQL lab</a> · <a href="https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip">Source ZIP</a></aside></div></div><section id="lab"><small>Tools &amp; downloads</small><h2>Build your own lab</h2>
+<p>The browser replays a recorded investigation. For real SQL Server 2025 searches with Ollama, <a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#use-a-github-vm-for-one-investigation">run the GitHub test (15-minute limit)</a> or <a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#keep-the-evidence-on-your-own-computer">keep your reports on a Windows PC</a>. The GitHub VM disappears after the job. No GPU required.</p>
 <div class="kits">
 <div><b>01 · Build the app</b><a href="https://visualstudio.microsoft.com/vs/community/">Visual Studio Community ↗</a><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0">.NET 10 SDK ↗</a><span>Free for individual developers. Check Community licensing for team use.</span></div>
 <div><b>02 · Store vectors</b><a href="https://www.microsoft.com/en-us/sql-server/sql-server-downloads">SQL Server 2025 Developer ↗</a><a href="https://aka.ms/ssms">SQL Server Management Studio ↗</a><span>Choose a free Developer edition for local development and testing.</span></div>
 <div><b>03 · Watch live queries</b><a href="https://github.com/amachanic/sp_whoisactive">sp_WhoIsActive ↗</a><a href="https://whoisactive.com/docs/">Documentation ↗</a><span>Inspect running statements, waits and blocking sessions on your own lab instance.</span></div>
 <div><b>04 · Run a local model</b><a href="https://ollama.com/download/windows">Download Ollama</a> · <a href="https://ollama.com/library/qwen3-embedding:0.6b">Embedding model</a> · <a href="https://ollama.com/library/qwen3:8b">Chat model</a></div>
 <div><b>05 · Compare CPU and GPU</b><a href="https://developer.nvidia.com/cuda-downloads">CUDA Toolkit</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">Programming guide</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cpp">C++ source</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/native/cosine.cu">CUDA source</a></div>
-<div><b>06 · Get the example</b><a href="https://github.com/mfuller333/SaturdayExport">C# source and README ↗</a><a href="https://github.com/mfuller333/SaturdayExport/releases/latest">Windows ZIP and DACPAC ↗</a><a href="https://github.com/mfuller333/SaturdayExport/issues/new/choose">Report an issue ↗</a></div>
+<div><b>06 · Get the example</b><a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#pick-your-saturday">SQL Server 2025 setup ↗</a><a href="https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip">Download current source ZIP ↗</a><a href="https://github.com/mfuller333/SaturdayExport/issues/new/choose">Report an issue ↗</a></div>
 </div>
 <details><summary>Try sp_WhoIsActive in two SQL windows</summary><p>Install the procedure from its official repository in your disposable lab database first. Adjust the database name below if you installed it elsewhere. Start the first query, then run the second while it waits.</p>
 <pre>-- Window 1 in SaturdayExportLab
