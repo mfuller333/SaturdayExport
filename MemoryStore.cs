@@ -82,19 +82,83 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
         return hits.Take(2).ToList();
     }
 
+    // Keep a point-in-time copy of the evidence and selected revisions. A later review
+    // changes future recalls, never the explanation attached to an earlier run.
+    public async Task<long> Record(Packet packet)
+    {
+        await using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            INSERT dbo.InvestigationLog (Scenario, Encoder, PacketJson)
+            OUTPUT inserted.RunId VALUES (@scenario, @encoder, @packet);
+            """;
+        cmd.Parameters.Add("@scenario", System.Data.SqlDbType.VarChar, 12).Value = packet.Scenario;
+        cmd.Parameters.Add("@encoder", System.Data.SqlDbType.VarChar, 100).Value = LocalModels.Encoder;
+        cmd.Parameters.Add("@packet", System.Data.SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(packet);
+        return (long)(await cmd.ExecuteScalarAsync() ?? throw new InvalidDataException("Missing run ID."));
+    }
+
+    public async Task<string> History()
+    {
+        await using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            SELECT (SELECT TOP (100) RunId, SavedUtc, Scenario, Encoder,
+                           JSON_VALUE(PacketJson,'$.Memories[0].Lesson.Id') AS LessonId,
+                           TRY_CONVERT(int,JSON_VALUE(PacketJson,'$.Memories[0].Lesson.Revision')) AS Revision,
+                           JSON_VALUE(PacketJson,'$.Finding') AS Finding
+                    FROM dbo.InvestigationLog ORDER BY RunId DESC FOR JSON PATH);
+            """;
+        return (string?)await cmd.ExecuteScalarAsync() ?? "[]";
+    }
+
+    public async Task<string> ReadRun(long runId)
+    {
+        await using var cmd = db.CreateCommand();
+        cmd.CommandText = "SELECT PacketJson FROM dbo.InvestigationLog WHERE RunId=@id";
+        cmd.Parameters.Add("@id", System.Data.SqlDbType.BigInt).Value = runId;
+        return (string?)await cmd.ExecuteScalarAsync() ?? throw new ArgumentException("Unknown run.");
+    }
+
+    public async Task CheckStorage()
+    {
+        // Read the stored value, not a fresh vector from Ollama.
+        var vector = await ReadVector(Investigation.Reviewed);
+        if (vector.Length != 1024 || !vector.All(float.IsFinite) || vector.All(x => x == 0))
+            throw new InvalidDataException("Expected 1,024 finite coordinates with a nonzero norm.");
+        await using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            IF NOT EXISTS (SELECT 1 FROM dbo.Lesson WHERE Id='guess' AND Revision=1
+                           AND Verified=0 AND Embedding IS NULL)
+                THROW 50004, 'Unverified draft missing or embedded.', 1;
+            SELECT CAST(SERVERPROPERTY('ProductVersion') AS varchar(40));
+            """;
+        Console.WriteLine($"PASS SQL Server {await cmd.ExecuteScalarAsync()} stored 1024 coordinates and excluded the draft");
+    }
+
     public static async Task<SqlConnection> Open(bool init)
     {
         var settings = new SqlConnectionStringBuilder {
             DataSource = Environment.GetEnvironmentVariable("EXPORT_INSTANCE") switch { "SQLEXPRESS" => @".\SQLEXPRESS", "DEFAULT" => ".", _ => @".\SQL2025" }, IntegratedSecurity = true, InitialCatalog = "master",
             ApplicationName = "Saturday Export Lab", Encrypt = SqlConnectionEncryptOption.Optional
         };
+        // Only the disposable runner uses SQL authentication. Never accept a remote
+        // hostname, connection string or user-supplied database name from the demo.
+        if (Environment.GetEnvironmentVariable("EXPORT_INSTANCE") == "CI")
+        {
+            settings.DataSource = "127.0.0.1,14339";
+            settings.IntegratedSecurity = false;
+            settings.UserID = "sa";
+            settings.Password = Environment.GetEnvironmentVariable("MSSQL_SA_PASSWORD")
+                ?? throw new InvalidOperationException("Missing temporary SQL runner credential.");
+            settings.Encrypt = SqlConnectionEncryptOption.Mandatory;
+            settings.TrustServerCertificate = true;
+        }
         if (init)
         {
             await using var admin = new SqlConnection(settings.ConnectionString);
             await admin.OpenAsync();
             await using var create = admin.CreateCommand();
             create.CommandText = """
-                IF CONVERT(int,SERVERPROPERTY('ProductMajorVersion')) < 17 THROW 50002,'Requires SQL Server 2025.',1;
+                IF CONVERT(int,SERVERPROPERTY('ProductMajorVersion')) <> 17 THROW 50002,'Requires SQL Server 2025.',1;
                 IF DB_ID('SaturdayExportLab') IS NULL EXEC(N'CREATE DATABASE SaturdayExportLab');
                 """;
             await create.ExecuteNonQueryAsync();
@@ -102,6 +166,11 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
         settings.InitialCatalog = "SaturdayExportLab";
         var db = new SqlConnection(settings.ConnectionString);
         await db.OpenAsync();
+        if (db.ServerVersion.Split('.')[0] != "17")
+        {
+            await db.DisposeAsync();
+            throw new InvalidOperationException("Requires SQL Server 2025.");
+        }
         if (init)
         {
             await using var setup = db.CreateCommand();
@@ -115,6 +184,14 @@ sealed class MemoryStore(SqlConnection db, LocalModels models)
                     Embedding vector(1024) NULL,
                     SavedUtc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
                     PRIMARY KEY(Id, Revision)
+                );
+                IF OBJECT_ID('dbo.InvestigationLog','U') IS NULL
+                CREATE TABLE dbo.InvestigationLog (
+                    RunId bigint IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                    SavedUtc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+                    Scenario varchar(12) NOT NULL CHECK (Scenario IN ('saturday','today')),
+                    Encoder varchar(100) NOT NULL,
+                    PacketJson nvarchar(max) NOT NULL CHECK (ISJSON(PacketJson)=1)
                 );
                 """;
             await setup.ExecuteNonQueryAsync();

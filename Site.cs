@@ -45,26 +45,30 @@ static class Site
         });
         app.MapPost("/investigate",async (Request req)=>{
             if(req.Run is not ("saturday" or "today") || string.IsNullOrWhiteSpace(req.Question)
-                || req.Question.Length>400 || (!req.Live && (req.Generate || req.Question!=Investigation.Question)))
+                || req.Question.Length>400 || (!req.Live && (req.Generate || req.Save || req.Question!=Investigation.Question)))
                 return Results.BadRequest();
             if(!await gate.WaitAsync(0)) return Results.StatusCode(429);
             try
             {
                 var models=new LocalModels();
-                List<Hit> hits;
+                Packet packet;
+                long? runId=null;
                 if(req.Live)
                 {
                     await using var db=await MemoryStore.Open(false);
-                    hits=await new MemoryStore(db,models).Recall(req.Question,Investigation.Key);
+                    var memory=new MemoryStore(db,models);
+                    var hits=await memory.Recall(req.Question,Investigation.Key);
+                    packet=Investigation.Investigate(req.Question,req.Run,hits);
+                    if(req.Save) runId=await memory.Record(packet);
                 }
                 else
                 {
-                    hits=JsonSerializer.Deserialize<List<Hit>>(await File.ReadAllTextAsync(
+                    var hits=JsonSerializer.Deserialize<List<Hit>>(await File.ReadAllTextAsync(
                         Path.Combine(AppContext.BaseDirectory,"example.json")))!;
+                    packet=Investigation.Investigate(req.Question,req.Run,hits);
                 }
-                var packet=Investigation.Investigate(req.Question,req.Run,hits);
                 var answer=req.Generate ? await models.Answer(JsonSerializer.Serialize(packet)) : null;
-                return Results.Json(new {packet,answer},new JsonSerializerOptions());
+                return Results.Json(new {packet,answer,runId},new JsonSerializerOptions());
             }
             catch(Exception ex)
             {
@@ -80,6 +84,6 @@ static class Site
             catch {Console.WriteLine("Open the address above manually.");}
         await app.WaitForShutdownAsync();
     }
-    record Request(string Run,string Question,bool Live,bool Generate);
+    record Request(string Run,string Question,bool Live,bool Generate,bool Save=false);
 }
 

@@ -27,22 +27,26 @@ function mode(){
   el('quiz').hidden=live;
   el('question').readOnly=!live;
   if(!live)el('question').value=promptText;
-  el('mode').textContent=live?'Click Investigate to search local vectors and automatically walk through simulated evidence.':
+  el('mode').textContent=live?'Use a synthetic question only. Investigate searches local SQL vectors. Saving a report keeps its question, matched lessons and simulated evidence in the lab database.':
     'Choose a run and click Investigate. Watch five steps play automatically, from recorded vector search to simulated checks and the answer. Pause anytime.';
   reset(current);
 }
 async function investigate(run){
   reset(run,false);
   const seq=sequence, live=liveMode();
+  let savedId=null;
   el('start').disabled=true;
   el('status').textContent='Preparing the investigation…';
   try{
 
     const res=await fetch('/investigate',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({run,question:el('question').value,live,generate:live&&el('generate').checked})});
+      body:JSON.stringify({run,question:el('question').value,live,generate:live&&el('generate').checked,
+        save:live&&el('saveRun').checked})});
     if(seq!==sequence)return;
-    if(!res.ok)throw Error(res.status===429?'A local request is still running. Try again shortly.':'Check Setup.cmd and local models, or switch to Recorded vector demo.');
-    const {packet:p,answer}=await res.json();
+    if(!res.ok)throw Error(res.status===429?'A local request is still running. Try again shortly.':'Check SQL Server 2025, the lab database and Ollama. See Build your own lab below.');
+    const {packet:p,answer,runId}=await res.json();
+    savedId=runId;
+    if(savedId)el('saveRun').checked=false;
     if(seq!==sequence)return;
     el('badge').textContent=run==='today'?'Running':'Succeeded · +30 min';
     el('summary').textContent=p.Finding;
@@ -61,7 +65,7 @@ async function investigate(run){
     el('sourceInfo').textContent=hit?hit.Lesson.Source+' · cosine distance '+hit.Distance.toFixed(4):'';
     el('packet').textContent=JSON.stringify(p,null,2);
     el('model').hidden=!answer;el('answer').textContent=answer??'';
-    el('status').textContent='';
+    el('status').textContent=savedId?'Saved SQL Server report #'+savedId+'. Use show '+savedId+' to read it again.':'';
     packet=p;
     el('start').disabled=false;
     el('start').textContent='Restart ↻';
@@ -246,7 +250,7 @@ function closeLesson(){
 }
 async function loadLesson(live){
   const response=await fetch(live?'/learning':'/learning.json',{method:live?'POST':'GET'});
-  if(!response.ok)throw Error(response.status===429?'The lab is busy. Try again shortly.':'Run Setup.cmd and review the lesson, or select the recorded demo.');
+  if(!response.ok)throw Error(response.status===429?'The lab is busy. Try again shortly.':'Check SQL Server 2025 and Ollama. Run init and review for the sample before playing the live loop.');
   return response.json();
 }
 async function startLesson(compare){
