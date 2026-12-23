@@ -87,7 +87,7 @@ hits.Add(new(lesson, distance, 1 - distance));`],
   ['Investigation.cs',`var checks = new[]{"timings","blocking"}
     .Concat(hits.SelectMany(h=>h.Lesson.Checks)).Distinct();
 // Only known cases in the switch can supply evidence.`],
-  ['Investigation.cs',`var before = Investigation.Investigate(question, "saturday", hits);
+  ['Program.cs',`var before = Investigation.Investigate(question, "saturday", hits);
 var after = Investigation.Investigate(question, "today", hits);
 // Compare before.Evidence["blocking"] with after.Evidence["blocking"].`],
   ['LocalModels.cs',`// Optional local chat request, excerpt

@@ -2,11 +2,11 @@
 
 [Interactive case](https://mfuller333.github.io/SaturdayExport/) · [Lab guide](https://github.com/mfuller333/SaturdayExport#readme)
 
-The sample prints JSON locally. It contains **no live integration**, credentials, outbound webhooks or right to send notifications. Run these after local setup.
+The sample prints JSON locally. It contains **no live integration**, credentials, outbound webhooks or right to send notifications. After [local SQL Server 2025 setup](README.md#keep-the-evidence-on-your-own-computer), run these from the source folder.
 
 ```powershell
-.\SaturdayExport.exe preview saturday
-.\SaturdayExport.exe preview today
+dotnet bin/Release/net10.0/SaturdayExport.dll preview saturday
+dotnet bin/Release/net10.0/SaturdayExport.dll preview today
 ```
 
 ## From an alert to evidence
@@ -38,4 +38,3 @@ A slow but completed export can warrant a Jira follow-up without interrupting an
 A reviewer compares the ticket narrative with the actual run, identifies false leads, and confirms the outcome. Save a short, sanitized observation, permitted check names, scope, evidence reference and a new revision. Avoid raw conversations, private names, SQL literals, credentials, host addresses and incident payloads in embeddings. Keep exact IDs in authorized metadata. On correction, re-embed the new reviewed revision and exclude older ones from search. Implement withdrawal, deletion and retention policies before using real incidents.
 
 For this case the useful lesson is to compare load completion with statistics maintenance and check the export session's own waits. The incorrect lesson would be to assume every slow export needs statistics maintenance. Today's blocking case is the regression test for that mistake.
-
