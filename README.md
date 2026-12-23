@@ -11,6 +11,47 @@ The 5 a.m. export succeeded. It still cost us half an hour. Can a system learn h
 
 This C# lab turns reviewed troubleshooting notes into local embeddings, stores them in SQL Server 2025, and feeds a short evidence packet to an agent. It uses invented examples. No production access, ticket system or cloud account is required.
 
+## Pick your Saturday
+
+Just playing? [Open the browser demo](https://mfuller333.github.io/SaturdayExport/). No installation. To see what the agent remembers after a restart, use SQL Server 2025. The full lab stores 1,024-dimensional embeddings with reviewed lessons and saves each requested investigation separately.
+
+### Use a GitHub VM for one investigation
+
+Run the [SQL Server 2025 lab workflow](.github/workflows/sql-lab.yml) in a copy you control. On the default branch, open **Actions → SQL Server 2025 lab → Run workflow**. GitHub requires write access and Actions enabled. Review the workflow before running it. It accepts [Microsoft’s container license](https://aka.ms/useterms) for a disposable Developer instance and downloads the [Qwen3 embedding model](https://ollama.com/library/qwen3-embedding:0.6b) into local Ollama on the runner.
+
+Open the job log to see the assertions. The job has a 15-minute timeout and uses no production credentials or paid inference API. [GitHub runner usage](https://docs.github.com/en/billing/concepts/product-billing/github-actions) may count against your allowance. The VM and its database disappear after the job. To keep the evidence, use the local option below.
+
+### Keep the evidence on your own computer
+
+Use a dedicated [SQL Server 2025 Developer Edition](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) instance for free development and testing, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Ollama](https://ollama.com/download). Start Ollama locally. The lab sends embedding requests to 127.0.0.1 on port 11434. Use synthetic questions only. You do not need a chat model or a GPU.
+
+Build from the current source for saved investigations. The previously released Windows 1.3.1 ZIP predates this feature. From an extracted source folder on Windows, use PowerShell with a local instance named SQL2025. Substitute DEFAULT or SQLEXPRESS if appropriate. The first setup requires permission to create the dedicated SaturdayExportLab database. Never use an unrelated database of that name.
+
+~~~powershell
+$env:EXPORT_INSTANCE = 'SQL2025'
+ollama pull qwen3-embedding:0.6b
+dotnet build SaturdayExport.csproj -c Release
+$lab = 'bin/Release/net10.0/SaturdayExport.dll'
+dotnet $lab init
+dotnet $lab investigate saturday
+dotnet $lab history
+~~~
+
+On a fresh database the first investigation uses revision 1. Review the [synthetic correction](Investigation.cs) before accepting it. Then run the same Saturday again, followed by Today. Replace 1 below with the first RunId you received.
+
+~~~powershell
+dotnet $lab review
+dotnet $lab investigate saturday
+dotnet $lab investigate today
+dotnet $lab check
+dotnet $lab history
+dotnet $lab show 1
+~~~
+
+The second Saturday can use the new diagnostic checks. Today should still point to session 142. The original report keeps its original evidence. Running init again adds the history table to an existing lab without resetting reviewed revisions. If you already approved revision 2, use a fresh test instance to see revision 1 first.
+
+Use `packet` to inspect a case without saving it. The recorded browser demo never writes. In the local site built from source, select live retrieval and explicitly choose to save a report. Saved reports include the question, evidence, selected revisions and scores. Keep the database private.
+
 ## Try it over coffee
 
 **No installation required.** [Open the browser demo](https://mfuller333.github.io/SaturdayExport/) or [read the full walkthrough and evidence without JavaScript](https://mfuller333.github.io/SaturdayExport/walkthrough.html). The written page includes the runtime table, SQL search, 24 signed vector coordinates and all four recorded evidence packets. It also works in the Windows download. Live SQL searches and native comparisons are optional.
@@ -96,7 +137,7 @@ if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) {
 Expand-Archive $zip -DestinationPath .\SaturdayExport
 ```
 
-### Install the optional local SQL backend
+### Set up the Windows release for live SQL retrieval
 
 [Download Ollama](https://ollama.com/download/windows) · [Embedding model](https://ollama.com/library/qwen3-embedding:0.6b) · [Optional chat model](https://ollama.com/library/qwen3:8b)
 

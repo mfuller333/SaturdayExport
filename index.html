@@ -256,7 +256,14 @@ nav.reading a{color:white}
 <div id="interactiveCases" hidden>
 <h2>Explore a single run</h2><p id="mode"></p>
 <div class="split"><div class="row"><button id="saturday">Saturday · 06:24</button><button id="today">Today · In progress</button></div><span class="muted">Times in Central</span></div>
-<form class="row" style="margin-top:14px"><input type="text" maxlength="400" id="question" aria-label="Question" required value="Why is the morning file taking so long?"><label hidden id="toggle"><input type="checkbox" id="generate"> Local model answer</label><button class="primary" id="start">Investigate →</button></form>
+<form class="row" style="margin-top:14px">
+  <input type="text" maxlength="400" id="question" aria-label="Question" required value="Why is the morning file taking so long?">
+  <span hidden id="toggle">
+    <label><input type="checkbox" id="generate"> Local model answer</label>
+    <label><input type="checkbox" id="saveRun"> Save this question and report in SQL Server</label>
+  </span>
+  <button class="primary" id="start">Investigate →</button>
+</form>
 <div id="quiz" class="row" style="margin:18px 0"><b>What would you suspect?</b><button data-pick="saturday">Stale statistics</button><button data-pick="today">Blocking</button><button data-pick="other">More output rows</button></div><div id="feedback" aria-live="polite"></div><p role="status" id="status"></p>
 <section id="walk" hidden aria-label="Investigation walkthrough">
   <div class="rail"><div class="split"><span id="caseName"></span><span id="count" aria-live="polite"></span></div>
