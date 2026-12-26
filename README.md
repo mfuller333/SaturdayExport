@@ -3,7 +3,7 @@
 [Local test results](#local-test-results) · [Run the tests](#build-and-test-from-source) · [Report a problem or propose a lesson](https://github.com/mfuller333/SaturdayExport/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Agent guide](AGENTS.md)
 
 
-[Play the interactive case](https://mfuller333.github.io/SaturdayExport/) · [Run the SQL Server 2025 lab](#pick-your-saturday) · [Download the current source ZIP](https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip) · [Jira and PagerDuty](INTEGRATIONS.md)
+[Play the interactive case](https://mfuller333.github.io/SaturdayExport/) · [Run the SQL Server 2025 lab](#pick-your-saturday) · [Download the current source ZIP](https://github.com/mfuller333/SaturdayExport/archive/HEAD.zip) · [Jira and PagerDuty](INTEGRATIONS.md)
 
 ![A morning desk with coffee and a laptop showing an export chart](morning.png)
 
@@ -27,7 +27,7 @@ Open the job log to see the assertions. The job has a 15-minute timeout and uses
 
 Use a dedicated [SQL Server 2025 Developer Edition](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) instance for free development and testing, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Ollama](https://ollama.com/download). Start Ollama locally. The lab sends embedding requests to 127.0.0.1 on port 11434. Use synthetic questions only. You do not need a chat model or a GPU.
 
-[Download the source from main](https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip), extract it and open PowerShell in the folder containing `SaturdayExport.csproj`. The commands below use Windows authentication and a local instance named SQL2025. Substitute DEFAULT or SQLEXPRESS if appropriate. The first setup requires permission to create the dedicated SaturdayExportLab database. Never use an unrelated database of that name.
+[Download the source ZIP](https://github.com/mfuller333/SaturdayExport/archive/HEAD.zip), extract it and open PowerShell in the folder containing `SaturdayExport.csproj`. The commands below use Windows authentication and a local instance named SQL2025. Substitute DEFAULT or SQLEXPRESS if appropriate. The first setup requires permission to create the dedicated SaturdayExportLab database. Never use an unrelated database of that name.
 
 ~~~powershell
 $env:EXPORT_INSTANCE = 'SQL2025'

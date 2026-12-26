@@ -65,14 +65,14 @@ SELECT TOP (8) Payload, VECTOR_DISTANCE('cosine',Embedding,@q) AS Distance
 FROM approved WHERE rn=1 AND Encoder=@encoder
 ORDER BY Distance, Payload;</code></pre>
 <p>Revision 1 scored closer to the question, but revision 2 supplied better checks. The distance measures text similarity, not diagnostic accuracy.</p>
-<p><a href="https://github.com/mfuller333/SaturdayExport/blob/main/MemoryStore.cs">Read the SQL search in C#</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/Investigation.cs">Inspect the simulated tools</a></p>
+<p><a href="https://github.com/mfuller333/SaturdayExport/blob/HEAD/MemoryStore.cs">Read the SQL search in C#</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/HEAD/Investigation.cs">Inspect the simulated tools</a></p>
 <details><summary>First 24 of 1,024 signed values in the approved revision 2 vector</summary>
 <ol id="coordinateValues">$($values -join ' ')</ol></details>
 </article>
 <h2>Recorded evidence</h2>
 <p>These synthetic investigation packets include the question, reviewed memory, tool results, conclusion and remaining uncertainty. Expand any packet to read its full contents.</p>
 $($records -join [Environment]::NewLine)
-<footer class="split"><a href="./#learning">Play the learning loop</a><a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#pick-your-saturday">Run the SQL Server 2025 lab</a><a href="https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip">Download current source ZIP</a></footer>
+<footer class="split"><a href="./#learning">Play the learning loop</a><a href="https://github.com/mfuller333/SaturdayExport/blob/HEAD/README.md#pick-your-saturday">Run the SQL Server 2025 lab</a><a href="https://github.com/mfuller333/SaturdayExport/archive/HEAD.zip">Download current source ZIP</a></footer>
 </main></body></html>
 "@
 $reading | Set-Content walkthrough.html -Encoding utf8NoBOM

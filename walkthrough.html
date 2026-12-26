@@ -166,7 +166,7 @@ SELECT TOP (8) Payload, VECTOR_DISTANCE('cosine',Embedding,@q) AS Distance
 FROM approved WHERE rn=1 AND Encoder=@encoder
 ORDER BY Distance, Payload;</code></pre>
 <p>Revision 1 scored closer to the question, but revision 2 supplied better checks. The distance measures text similarity, not diagnostic accuracy.</p>
-<p><a href="https://github.com/mfuller333/SaturdayExport/blob/main/MemoryStore.cs">Read the SQL search in C#</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/main/Investigation.cs">Inspect the simulated tools</a></p>
+<p><a href="https://github.com/mfuller333/SaturdayExport/blob/HEAD/MemoryStore.cs">Read the SQL search in C#</a> · <a href="https://github.com/mfuller333/SaturdayExport/blob/HEAD/Investigation.cs">Inspect the simulated tools</a></p>
 <details><summary>First 24 of 1,024 signed values in the approved revision 2 vector</summary>
 <ol id="coordinateValues"><li>-0.016218074</li> <li>-0.008607627</li> <li>-0.012799003</li> <li>-0.068631805</li> <li>+0.041377526</li> <li>-0.025070144</li> <li>+0.005700819</li> <li>-0.06506606</li> <li>-0.096698254</li> <li>-0.02448553</li> <li>-0.035084773</li> <li>-0.015014152</li> <li>-0.009267894</li> <li>-0.011618287</li> <li>-0.063008994</li> <li>+0.08313604</li> <li>-0.04273499</li> <li>-0.050211247</li> <li>+0.009676696</li> <li>+0.06835982</li> <li>-0.010064056</li> <li>-0.04482851</li> <li>+0.00034716353</li> <li>+0.015304421</li></ol></details>
 </article>
@@ -296,5 +296,5 @@ ORDER BY Distance, Payload;</code></pre>
   &quot;Finding&quot;: &quot;SPID 142 has blocked the export for 18 minutes [blocking]. The prior plan regression is absent [plan].&quot;,
   &quot;Unknown&quot;: &quot;Why is SPID 142 holding the lock?&quot;
 }</pre></details></article>
-<footer class="split"><a href="./#learning">Play the learning loop</a><a href="https://github.com/mfuller333/SaturdayExport/blob/main/README.md#pick-your-saturday">Run the SQL Server 2025 lab</a><a href="https://github.com/mfuller333/SaturdayExport/archive/refs/heads/main.zip">Download current source ZIP</a></footer>
+<footer class="split"><a href="./#learning">Play the learning loop</a><a href="https://github.com/mfuller333/SaturdayExport/blob/HEAD/README.md#pick-your-saturday">Run the SQL Server 2025 lab</a><a href="https://github.com/mfuller333/SaturdayExport/archive/HEAD.zip">Download current source ZIP</a></footer>
 </main></body></html>

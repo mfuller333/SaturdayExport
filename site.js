@@ -161,7 +161,7 @@ function show(index,auto=false){
   el('codeLabel').textContent=step===0?'See the SQL search':step===3?'See a C# comparison example':'See the C# code';
   el('snippet').textContent=code;
   el('file').textContent='Open '+file+' ↗';
-  el('file').href='https://github.com/mfuller333/SaturdayExport/blob/main/'+file;
+  el('file').href='https://github.com/mfuller333/SaturdayExport/blob/HEAD/'+file;
   function heading(label,title,description){
     el('kind').textContent=label;el('headline').textContent=title;el('intro').textContent=description;
   }
